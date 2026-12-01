@@ -25,6 +25,7 @@ const loadBtn = document.querySelector("#project-load");
 const linkInput = document.querySelector("#project-link");
 const output = document.querySelector("#score-result");
 const progress = document.querySelector("#processing-progress");
+const downloadCheckBox = document.querySelector("#download-logs");
 
 const pieSlice = document.querySelector("#pie-slice");
 const scoreFraction = document.querySelector("#score-fraction");
@@ -36,7 +37,7 @@ let progressTarget = progress.value;
 let progressAnimationFrame = null;
 let progressAnimationWaiters = [];
 
-const animateProgress = () => {
+function animateProgress() {
 	const difference = progressTarget - progress.value;
 	if (Math.abs(difference) < 0.01) {
 		progress.value = progressTarget;
@@ -50,39 +51,35 @@ const animateProgress = () => {
 	progressAnimationFrame = requestAnimationFrame(animateProgress);
 };
 
-const setProgress = (value, instant = false) => {
+function setProgress (value, instant = false) {
 	progressTarget = value;
-	if (instant) {
-		progress.value = value
- 	} else {
-		if (progressAnimationFrame === null) {
+	if (instant) progress.value = value;
+	else {
+		if (progressAnimationFrame === null)
 			progressAnimationFrame = requestAnimationFrame(animateProgress);
-		}
 	}
 };
 
-const waitForProgress = () =>
-	new Promise((resolve) => {
-		if (progressAnimationFrame === null) {
-			resolve();
-		} else {
-			progressAnimationWaiters.push(resolve);
-		}
+function waitForProgress() {
+	return new Promise((resolve) => {
+		if (progressAnimationFrame === null) resolve();
+		else progressAnimationWaiters.push(resolve);
 	});
+}
 
-const setBusy = (busy) => {
+function setBusy(busy) {
 	uploadBtn.disabled = busy;
 	loadBtn.disabled = busy;
 	progress.hidden = !busy;
 	if (busy) setProgress(0);
 };
 
-const showError = (error) => {
+function showError(error) {
 	console.error(error);
 	output.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
 };
 
-const resetResults = () => {
+function resetResults() {
 	pieSlice.style.setProperty("--percent", 0);
 	pieSlice.style.setProperty("--color", "green");
 	pieSlice.classList.remove("negative");
@@ -94,11 +91,11 @@ const resetResults = () => {
 		"<tr><td>N/A</td><td>N/A</td><td>N/A</td></tr>";
 };
 
-const outputResults = (result) => {
+function outputResults(result) {
 	const bandMap = {
 		"Likely AI": "red",
-		Suspicious: "#ffcc00",
-		Inconclusive: "gray",
+		"Suspicious": "#ffcc00",
+		"Inconclusive": "gray",
 		"Likely human": "green",
 	};
 
@@ -121,7 +118,7 @@ const outputResults = (result) => {
 	result["contributions"].forEach(appendContribution);
 };
 
-const appendContribution = (contribution) => {
+function appendContribution(contribution) {
 	const row = document.createElement("tr");
 
 	const testName = document.createElement("td");
@@ -139,7 +136,7 @@ const appendContribution = (contribution) => {
 	resultsTableBody.appendChild(row);
 };
 
-const scoreProject = async (payload) => {
+async function scoreProject(payload) {
 	const body = JSON.stringify({ ...payload, stream: true });
 	const bodySize = new TextEncoder().encode(body).byteLength;
 
@@ -168,14 +165,46 @@ const scoreProject = async (payload) => {
 		);
 	}
 
+	let resultReceived = false;
+	let hasStreamedContribution = false;
+
+	function completeResult(result) {
+		if (!result)
+			throw new Error("API response did not contain a score.");
+
+		if (payload.download && typeof result.report !== "string")
+			throw new Error("API response did not contain the report.");
+
+		outputResults(result);
+		setProgress(100);
+
+		if (payload.download)
+			downloadLogs(result.report);
+
+		output.textContent = "Done, see results below.";
+		resultReceived = true;
+	};
+
+	const contentType = response.headers.get("Content-Type") || "";
+	if (!contentType.includes("text/event-stream")) {
+		let data;
+		try {
+			data = await response.json();
+		} catch {
+			throw new Error("API returned an invalid response.");
+		}
+		completeResult(data.result);
+		await waitForProgress();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		return;
+	}
+
 	if (!response.body)
 		throw new Error("API response did not contain a stream.");
 
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
 	let buffer = "";
-	let resultReceived = false;
-	let hasStreamedContribution = false;
 
 	const handleEvent = (eventText) => {
 		let event = "message";
@@ -213,8 +242,8 @@ const scoreProject = async (payload) => {
 					stage === "downloading"
 						? [0, 30]
 						: stage === "analyzing"
-							? [30, 60]
-							: stage === "scoring"
+						  ? [30, 60]
+						  : stage === "scoring"
 							? [60, 99]
 							: [30, 99];
 				setProgress(
@@ -243,12 +272,7 @@ const scoreProject = async (payload) => {
 				appendContribution(data.contribution);
 			}
 		} else if (event === "result") {
-			if (!data.result)
-				throw new Error("API response did not contain a score.");
-			outputResults(data.result);
-			setProgress(100);
-			output.textContent = "Done, see results below.";
-			resultReceived = true;
+			completeResult(data.result);
 		} else if (event === "error") {
 			throw new Error(
 				data.error || "API failed while scoring the project.",
@@ -279,7 +303,7 @@ const scoreProject = async (payload) => {
 	await new Promise((resolve) => setTimeout(resolve, 500));
 };
 
-const processSb3 = async (file) => {
+async function processSb3(file) {
 	if (typeof JSZip === "undefined") {
 		throw new Error("JSZip is not loaded.");
 	}
@@ -312,7 +336,7 @@ const processSb3 = async (file) => {
 	return { project, assets };
 };
 
-const openFileDialog = () => {
+function openFileDialog() {
 	const input = document.createElement("input");
 	input.type = "file";
 	input.accept = ".sb3";
@@ -332,7 +356,7 @@ const openFileDialog = () => {
 				setProgress(2);
 				output.textContent = "Scoring project...";
 				const payload = await processSb3(file);
-				await scoreProject(payload);
+				await scoreProject({...payload, download: downloadCheckBox.checked});
 			} catch (error) {
 				showError(error);
 			} finally {
@@ -345,7 +369,7 @@ const openFileDialog = () => {
 	input.click();
 };
 
-const getScratchProjectId = (value) => {
+function getScratchProjectId(value) {
 	const input = value.trim();
 	if (/^\d+$/.test(input)) return input;
 
@@ -369,6 +393,19 @@ const getScratchProjectId = (value) => {
 	return match[1];
 };
 
+function downloadLogs(logs) {
+	const blob = new Blob([logs], { type: "text/markdown" });
+
+	const link = document.createElement("a");
+	link.href = URL.createObjectURL(blob);
+	link.download = "logs.md";
+
+	document.body.appendChild(link);
+	link.click();
+	document.body.removeChild(link);
+	URL.revokeObjectURL(link.href);
+}
+
 uploadBtn.addEventListener("click", openFileDialog);
 
 loadBtn.addEventListener("click", async () => {
@@ -380,7 +417,7 @@ loadBtn.addEventListener("click", async () => {
 		const project_id = getScratchProjectId(linkInput.value);
 		setProgress(30);
 		output.textContent = "Scoring project...";
-		await scoreProject({ project_id });
+		await scoreProject({ project_id, download: downloadCheckBox.checked });
 		output.textContent = "Done, see results below.";
 	} catch (error) {
 		showError(error);

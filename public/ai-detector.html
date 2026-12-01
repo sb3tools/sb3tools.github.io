@@ -79,28 +79,41 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
                 class="row-align flex-center menu center"
                 id="project-load-container"
             >
-                <button
-                    type="button"
-                    id="project-upload"
-                    class="row-align flex-center"
-                >
-                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
-                    <p>Upload your project here</p>
-                </button>
-                <div class="column-align flex-center">
-                    <p>or enter a project ID/link:</p>
+                <div class="column-align">
                     <div class="row-align">
-                        <div id="project-link-container">
-                            <input
-                                type="text"
-                                name="project-link"
-                                id="project-link"
-                                placeholder="Enter project ID/link..."
-                            />
-                        </div>
-                        <button type="submit" id="project-load">
-                            <i class="fa-solid fa-file-import"></i> Load
+                        <button
+                            type="button"
+                            id="project-upload"
+                            class="row-align flex-center"
+                        >
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            <p>Upload your project here</p>
                         </button>
+                        <div class="column-align flex-center">
+                            <p>or enter a project ID/link:</p>
+                            <div class="row-align">
+                                <div id="project-link-container">
+                                    <input
+                                        type="text"
+                                        name="project-link"
+                                        id="project-link"
+                                        placeholder="Enter project ID/link..."
+                                    />
+                                </div>
+                                <button type="submit" id="project-load">
+                                    <i class="fa-solid fa-file-import"></i> Load
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row-align">
+                        <input
+                            type="checkbox"
+                            name="download-logs"
+                            id="download-logs"
+                        />
+                        <p>Download test logs</p>
                     </div>
                 </div>
             </div>
