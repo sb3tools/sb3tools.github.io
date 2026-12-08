@@ -408,7 +408,7 @@ function downloadLogs(logs) {
 
 uploadBtn.addEventListener("click", openFileDialog);
 
-loadBtn.addEventListener("click", async () => {
+async function loadProject() {
 	setBusy(true);
 	output.textContent = "Loading project...";
 	resetResults();
@@ -424,4 +424,12 @@ loadBtn.addEventListener("click", async () => {
 	} finally {
 		setBusy(false);
 	}
-});
+};
+
+loadBtn.addEventListener("click", loadProject);
+
+const projectId = new URLSearchParams(window.location.search).get("id");
+if (projectId) {
+	linkInput.value = projectId;
+	loadProject();
+}
