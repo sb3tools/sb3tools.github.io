@@ -381,14 +381,25 @@ function getScratchProjectId(value) {
 		throw new Error("Enter a Scratch project ID or project link.");
 	}
 
-	if (!["scratch.mit.edu", "www.scratch.mit.edu", "share.turbowarp.org"].includes(url.hostname)) {
+	if (!["scratch.mit.edu", "www.scratch.mit.edu", "share.turbowarp.org", "turbowarp.org"].includes(url.hostname)) {
 		throw new Error("The link must be a Scratch project link.");
 	}
 
-	const match = url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/);
+	const match = (function () {
+		console.log("checking link")
+		if (url.hostname == "turbowarp.org") {
+			console.log(url.pathname)
+			return url.pathname.match(/^\/([0-9a-f]+)/)
+		} else {
+			return url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/)
+		}
+	}) ();
+
 	if (!match) {
 		throw new Error("Could not find a project ID in that Scratch link.");
 	}
+
+	console.log(match)
 
 	return match[1];
 };
