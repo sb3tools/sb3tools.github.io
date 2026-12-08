@@ -381,11 +381,11 @@ function getScratchProjectId(value) {
 		throw new Error("Enter a Scratch project ID or project link.");
 	}
 
-	if (!["scratch.mit.edu", "www.scratch.mit.edu"].includes(url.hostname)) {
+	if (!["scratch.mit.edu", "www.scratch.mit.edu", "share.turbowarp.org"].includes(url.hostname)) {
 		throw new Error("The link must be a Scratch project link.");
 	}
 
-	const match = url.pathname.match(/^\/projects\/(\d+)(?:\/editor)?\/?$/);
+	const match = url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/);
 	if (!match) {
 		throw new Error("Could not find a project ID in that Scratch link.");
 	}
