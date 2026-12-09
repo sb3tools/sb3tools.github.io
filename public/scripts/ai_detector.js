@@ -125,7 +125,10 @@ function appendContribution(contribution) {
 	const testScore = document.createElement("td");
 	const testNotes = document.createElement("td");
 
-	testName.textContent = contribution["name"];
+	const capitalize = (str) =>
+		str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
+
+	testName.textContent = capitalize(contribution["name"].replace("_", " "));
 	testScore.textContent = `${contribution["units"]} / ${contribution["max_score"]}`;
 	testNotes.textContent = contribution["note"];
 
