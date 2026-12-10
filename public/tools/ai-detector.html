@@ -6,16 +6,6 @@ REMOVE THIS BEFORE PROD!
 HOW TO COMPLETELY BYPASS THIS DETECTOR
 
 1: Include metadata proving it was a LLM who created it (critial oversight in the code makes the score LOWER if there's LLM metadata)
-2: List, block, and variable ids should be numbers, starting at 1, and continuing 2, 3, 4... (detector gives very human score if it sees this)
-3: List, block, and variable ids should have a length < 20
-4: Overlapping scripts can cause LOTS of false negatives (more likely to be evaluated as 'human')
-5: Block & comment coordinates with a consistent amount of decimal places seem human to the detector,
-   as it flags it as normal behavior in the editor
-6: Repetition seems to be the detector's weakness, as it is harder to detect traces of AI when
-   one snippet of code just keeps repeating over and over
-7: Speaking of code analysis, it seems that the more blocks a project has, the harder it is
-   for the analyzer in the detector to find traces of AI, probably because it has more options to consider
-   when finding patterns
 
 NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot persist
     -->
@@ -158,41 +148,30 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             <h1 id="results-header">Results</h1>
             <br />
 
-            <div class="row-align flex-space hidden" style="align-items: start" id="results">
-                <div class="column-align flex-center">
-                    <svg id="pie" viewBox="0 0 32 32">
-                        <circle id="pie-bg" r="16" cx="16" cy="16" />
-                        <circle
-                            id="pie-slice"
-                            r="16"
-                            cx="16"
-                            cy="16"
-                            pathLength="100"
-                        />
-                    </svg>
+            <div class="row-align flex-center hidden" id="results">
+                <div
+                    class="acs-meter"
+                    role="meter"
+                    aria-label="Score"
+                    aria-valuenow="-50"
+                    aria-valuemin="-100"
+                    aria-valuemax="1980"
+                >
+                    <div class="track negative-track">
+                        <div
+                            class="fill negative-fill"
+                        ></div>
+                    </div>
+                    <div class="zero-marker" title="0"></div>
+                    <div class="track positive-track">
+                        <div class="fill positive-fill" style="width: 0%"></div>
+                    </div>
+                </div>
 
-                    <h4 id="score-fraction">0 / 0 ACS</h4>
-                    <h3 id="verdict">Waiting...</h3>
-                </div>
-                <div class="column-align">
-                    <table id="results-table">
-                        <thead>
-                            <tr>
-                                <th>Test</th>
-                                <th>Score</th>
-                                <th>Notes</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>N/A</td>
-                                <td>N/A</td>
-                                <td>N/A</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <h4 id="score-fraction">0 / 0 ACS</h4>
             </div>
+
+            <h2>This project is <span id="verdict">not scored yet</span></h2>
         </main>
 
         <button class="theme" type="button">

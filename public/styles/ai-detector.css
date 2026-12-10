@@ -5,15 +5,15 @@
 }
 
 :root {
-    --pie-bg: #e2e8f0;
-    --upload-bg: #f59e0b;
-    --link-bg: #16a34a;
+    --meter-bg: #e2e8f0;
+    --upload-bg: #e49308;
+    --link-bg: #07946c;
 }
 
 :root[data-theme="dark"] {
-    --pie-bg: #28292a;
-    --upload-bg: #b45309;
-    --link-bg: #047857;
+    --meter-bg: #28292a;
+    --upload-bg: #e4a300;
+    --link-bg: #07946c;
 }
 
 .hidden {
@@ -185,69 +185,72 @@ main {
     display: none;
 }
 
-main > .row-align {
-    display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
-    align-items: start;
-    gap: 32px;
-}
-
 main > .row-align > .column-align:first-child {
     align-items: center;
 }
 
-#pie {
-    width: 180px;
-    height: 180px;
-    transform: rotate(-90deg);
-    border-radius: 50%;
-}
-
-#pie-bg {
-    fill: var(--pie-bg);
-}
-
-#pie-slice {
-    --color: green;
-    fill: none;
-    stroke: var(--color);
-    stroke-width: 32;
-    stroke-dasharray: var(--percent, 0) 100;
-    transform-box: view-box;
-    transform-origin: center;
-    transition:
-        stroke-dasharray 0.35s ease,
-        stroke 0.35s ease;
-}
-
-#pie-slice.negative {
-    transform: scaleY(-1);
-}
-
-#results-table {
+#results {
     width: 100%;
-    flex-grow: 1;
+    padding: 16px;
+    display: flex;
 }
 
-th,
-td {
-    padding: 12px 15px;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
+.acs-meter {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    height: 16px;
+    background-color: var(--meter-bg);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.track {
+    height: 100%;
+    display: flex;
+}
+
+.negative-track {
+    width: var(--zero-pos);
+    justify-content: flex-end;
+}
+
+.positive-track {
+    flex: 1;
+    justify-content: flex-start;
+}
+
+.zero-marker {
+    width: 2px;
+    height: 100%;
+    background: var(--text);
+    z-index: 1;
+}
+
+.fill {
+    height: 100%;
+    transition: width 0.25s ease;
+}
+
+.negative-fill {
+    background: green;
+}
+.positive-fill {
+    background: gray;
 }
 
 .pop {
-    padding: 8px;
-    border-radius: 4px;
     font-weight: bold;
 }
 
 .pop:nth-child(1) {
-    background-color: var(--upload-bg);
+    color: var(--upload-bg);
 }
 
 .pop:nth-child(2) {
-    background-color: var(--link-bg);
+    color: var(--link-bg);
 }
 
 @media (max-width: 960px) {

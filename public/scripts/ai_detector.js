@@ -3,16 +3,6 @@ REMOVE THIS BEFORE PROD!
 HOW TO COMPLETELY BYPASS THIS DETECTOR
 
 1: Include metadata proving it was a LLM who created it (critial oversight in the code makes the score LOWER if there's LLM metadata)
-2: List, block, and variable ids should be numbers, starting at 1, and continuing 2, 3, 4... (detector gives very human score if it sees this)
-3: List, block, and variable ids should have a length < 20
-4: Overlapping scripts can cause LOTS of false negatives (more likely to be evaluated as 'human')
-5: Block & comment coordinates with a consistent amount of decimal places seem human to the detector,
-   as it flags it as normal behavior in the editor
-6: Repetition seems to be the detector's weakness, as it is harder to detect traces of AI when
-   one snippet of code just keeps repeating over and over
-7: Speaking of code analysis, it seems that the more blocks a project has, the harder it is
-   for the analyzer in the detector to find traces of AI, probably because it has more options to consider
-   when finding patterns
 
 NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot persist
 */
@@ -28,9 +18,12 @@ const main = document.querySelector("main");
 const results = document.querySelector("#results");
 const downloadCheckBox = document.querySelector("#download-logs");
 
-const pieSlice = document.querySelector("#pie-slice");
 const scoreFraction = document.querySelector("#score-fraction");
 const verdict = document.querySelector("#verdict");
+const acsMeter = document.querySelector(".acs-meter");
+
+const negFill = acsMeter.querySelector(".negative-fill");
+const posFill = acsMeter.querySelector(".positive-fill");
 
 const resultsTableBody = document.querySelector("#results-table tbody");
 
@@ -81,65 +74,53 @@ function showError(error) {
 }
 
 function resetResults() {
-	pieSlice.style.setProperty("--percent", 0);
-	pieSlice.style.setProperty("--color", "green");
-	pieSlice.classList.remove("negative");
+	results.classList.add("hidden");
+	setMeter(-100, 1980, 0, "transparent");
+	scoreFraction.textContent = "0 ACS";
+	verdict.textContent = "not scored yet";
+	verdict.style.color = "gray";
+}
 
-	scoreFraction.textContent = "0 / 0 ACS";
-	verdict.textContent = "Waiting...";
+function setMeter(min, max, value, color) {
+	const clamped = Math.max(min, Math.min(max, value));
+	const totalSpan = Math.abs(min) + max;
+	const zeroPercent = (Math.abs(min) / totalSpan) * 100;
 
-	resultsTableBody.innerHTML =
-		"<tr><td>N/A</td><td>N/A</td><td>N/A</td></tr>";
+	acsMeter.style.setProperty("--zero-pos", `${zeroPercent}%`);
+	acsMeter.setAttribute("aria-valuemin", min);
+	acsMeter.setAttribute("aria-valuemax", max);
+	acsMeter.setAttribute("aria-valuenow", clamped);
+
+	if (clamped < 0) {
+		const negWidth = (Math.abs(clamped) / Math.abs(min)) * 100;
+		negFill.style.width = `${negWidth}%`;
+		negFill.style.backgroundColor = color;
+		posFill.style.width = "0%";
+	} else {
+		const posWidth = (clamped / max) * 100;
+		posFill.style.width = `${posWidth}%`;
+		posFill.style.backgroundColor = color;
+		negFill.style.width = "0%";
+	}
 }
 
 function outputResults(result) {
+	const minACS = -100;
+	const maxACS = result["max_units"];
+	const value = result["units"];
+	const band = result["band"];
+
 	const bandMap = {
-		"Likely AI": "red",
+		"Likely AI-generated": "red",
 		Suspicious: "#ffcc00",
 		Inconclusive: "gray",
 		"Likely human": "green",
 	};
 
-	result["contributions"].sort(function (a, b) {
-		return b["units"] - a["units"];
-	});
-
-	console.log(result);
-
-	const percent = (result["units"] / result["measurable_units"]) * 100;
-	pieSlice.style.setProperty("--percent", Math.abs(percent));
-	pieSlice.classList.toggle("negative", percent < 0);
-	pieSlice.style.setProperty("--color", bandMap[result["band"]]);
-
-	scoreFraction.textContent = `${result["units"]} / ${result["measurable_units"]} ACS`;
-	verdict.textContent = result["band"];
-
-	// populate results table
-	resultsTableBody.replaceChildren();
-	result["contributions"].forEach(appendContribution);
-}
-
-function appendContribution(contribution) {
-	const row = document.createElement("tr");
-
-	const testName = document.createElement("td");
-	const testScore = document.createElement("td");
-	const testNotes = document.createElement("td");
-
-	const capitalize = (str) =>
-		str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
-
-	testName.textContent = capitalize(
-		contribution["name"].replaceAll("_", " "),
-	);
-	testScore.textContent = `${contribution["units"]} / ${contribution["max_score"]}`;
-	testNotes.textContent = contribution["note"];
-
-	row.appendChild(testName);
-	row.appendChild(testScore);
-	row.appendChild(testNotes);
-
-	resultsTableBody.appendChild(row);
+	setMeter(minACS, maxACS, value, bandMap[band]);
+	scoreFraction.textContent = `${value} ACS`;
+	verdict.textContent = band;
+	verdict.style.color = bandMap[band];
 }
 
 async function scoreProject(payload) {
@@ -172,7 +153,6 @@ async function scoreProject(payload) {
 	}
 
 	let resultReceived = false;
-	let hasStreamedContribution = false;
 
 	function completeResult(result) {
 		if (!result) throw new Error("API response did not contain a score.");
@@ -267,14 +247,6 @@ async function scoreProject(payload) {
 			} else {
 				output.textContent = `${stageLabel}${detail}...`;
 			}
-
-			if (data.contribution) {
-				if (!hasStreamedContribution) {
-					resultsTableBody.replaceChildren();
-					hasStreamedContribution = true;
-				}
-				appendContribution(data.contribution);
-			}
 		} else if (event === "result") {
 			completeResult(data.result);
 		} else if (event === "error") {
@@ -354,6 +326,7 @@ function openFileDialog() {
 
 			setBusy(true);
 			main.classList.remove("hidden");
+			results.classList.add("hidden");
 			output.textContent = `Reading ${file.name}...`;
 			resetResults();
 
@@ -366,11 +339,11 @@ function openFileDialog() {
 					...payload,
 					download: downloadCheckBox.checked,
 				});
+				results.classList.remove("hidden");
 			} catch (error) {
 				showError(error);
 			} finally {
 				setBusy(false);
-				results.classList.remove("hidden");
 			}
 		},
 		{ once: true },
@@ -437,8 +410,11 @@ function downloadLogs(logs) {
 uploadBtn.addEventListener("click", openFileDialog);
 
 async function loadProject() {
+	if (loadBtn.disabled) return;
+
 	setBusy(true);
 	main.classList.remove("hidden");
+	results.classList.add("hidden");
 	output.textContent = "Loading project...";
 	resetResults();
 
@@ -449,11 +425,11 @@ async function loadProject() {
 		output.textContent = "Scoring project...";
 		await scoreProject({ project_id, download: downloadCheckBox.checked });
 		output.textContent = "Done, see results below.";
+		results.classList.remove("hidden");
 	} catch (error) {
 		showError(error);
 	} finally {
 		setBusy(false);
-		results.classList.remove("hidden");
 	}
 }
 
