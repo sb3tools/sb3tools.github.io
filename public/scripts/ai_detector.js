@@ -20,6 +20,7 @@ const downloadCheckBox = document.querySelector("#download-logs");
 
 const scoreFraction = document.querySelector("#score-fraction");
 const verdict = document.querySelector("#verdict");
+const confidence = document.querySelector("#confidence");
 const acsMeter = document.querySelector(".acs-meter");
 
 const negFill = acsMeter.querySelector(".negative-fill");
@@ -76,9 +77,12 @@ function showError(error) {
 function resetResults() {
 	results.classList.add("hidden");
 	setMeter(-100, 1980, 0, "transparent");
+
 	scoreFraction.textContent = "0 ACS";
 	verdict.textContent = "not scored yet";
-	verdict.style.color = "gray";
+	verdict.style.setProperty("--verdict-col", "gray");
+
+	confidence.textContent = "N/A";
 }
 
 function setMeter(min, max, value, color) {
@@ -109,6 +113,7 @@ function outputResults(result) {
 	const maxACS = result["max_units"];
 	const value = result["units"];
 	const band = result["band"];
+	const conf = result["confidence"];
 
 	const bandMap = {
 		"Likely AI-generated": "red",
@@ -119,8 +124,11 @@ function outputResults(result) {
 
 	setMeter(minACS, maxACS, value, bandMap[band]);
 	scoreFraction.textContent = `${value} ACS`;
-	verdict.textContent = band;
-	verdict.style.color = bandMap[band];
+
+	verdict.textContent = band[0].toLowerCase() + band.slice(1);
+	verdict.style.setProperty("--verdict-col", bandMap[band]);
+
+	confidence.textContent = conf;
 }
 
 async function scoreProject(payload) {

@@ -197,6 +197,13 @@ main > .row-align > .column-align:first-child {
     display: flex;
 }
 
+#verdict {
+    --verdict-col: gray;
+    color: var(--verdict-col);
+
+    transition: color 250ms ease;
+}
+
 .acs-meter {
     display: flex;
     flex: 1 1 auto;
