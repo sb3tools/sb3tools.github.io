@@ -64,7 +64,7 @@ function waitForProgress() {
 function setBusy(busy) {
 	uploadBtn.disabled = busy;
 	loadBtn.disabled = busy;
-	progress.hidden = !busy;
+	progress.style.opacity = Number(busy);
 	if (busy) setProgress(0);
 }
 

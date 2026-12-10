@@ -51,9 +51,19 @@ body {
     min-height: 100vh;
 }
 
+footer {
+    margin-bottom: 64px;
+    margin-top: 64px;
+    opacity: 0.5;
+}
+
 .flex-center {
     justify-content: center;
     align-items: center;
+}
+
+.text-center {
+    text-align: center;
 }
 
 .flex-space {
