@@ -16,7 +16,6 @@ const output = document.querySelector("#score-result");
 const progress = document.querySelector("#processing-progress");
 const main = document.querySelector("main");
 const results = document.querySelector("#results");
-const downloadCheckBox = document.querySelector("#download-logs");
 
 const scoreFraction = document.querySelector("#score-fraction");
 const verdict = document.querySelector("#verdict");
@@ -165,13 +164,8 @@ async function scoreProject(payload) {
 	function completeResult(result) {
 		if (!result) throw new Error("API response did not contain a score.");
 
-		if (payload.download && typeof result.report !== "string")
-			throw new Error("API response did not contain the report.");
-
 		outputResults(result);
 		setProgress(100);
-
-		if (payload.download) downloadLogs(result.report);
 
 		output.textContent = "Done, see results below.";
 		resultReceived = true;
@@ -343,10 +337,7 @@ function openFileDialog() {
 				output.textContent = "Scoring project...";
 				progress.scrollIntoView({ behavior: "smooth" });
 				const payload = await processSb3(file);
-				await scoreProject({
-					...payload,
-					download: downloadCheckBox.checked,
-				});
+				await scoreProject(payload);
 				results.classList.remove("hidden");
 			} catch (error) {
 				showError(error);
@@ -402,19 +393,6 @@ function getScratchProjectId(value) {
 	return match[1];
 }
 
-function downloadLogs(logs) {
-	const blob = new Blob([logs], { type: "text/markdown" });
-
-	const link = document.createElement("a");
-	link.href = URL.createObjectURL(blob);
-	link.download = "logs.md";
-
-	document.body.appendChild(link);
-	link.click();
-	document.body.removeChild(link);
-	URL.revokeObjectURL(link.href);
-}
-
 uploadBtn.addEventListener("click", openFileDialog);
 
 async function loadProject() {
@@ -431,7 +409,7 @@ async function loadProject() {
 		setProgress(30);
 		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
-		await scoreProject({ project_id, download: downloadCheckBox.checked });
+		await scoreProject({ project_id });
 		output.textContent = "Done, see results below.";
 		results.classList.remove("hidden");
 	} catch (error) {
