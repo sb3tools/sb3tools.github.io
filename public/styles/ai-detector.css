@@ -6,10 +6,18 @@
 
 :root {
     --pie-bg: #e2e8f0;
+    --upload-bg: #f59e0b;
+    --link-bg: #16a34a;
 }
 
 :root[data-theme="dark"] {
     --pie-bg: #28292a;
+    --upload-bg: #b45309;
+    --link-bg: #047857;
+}
+
+.hidden {
+    display: none;
 }
 
 #project-load-container {
@@ -226,6 +234,20 @@ td {
     padding: 12px 15px;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
+}
+
+.pop {
+    padding: 8px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.pop:nth-child(1) {
+    background-color: var(--upload-bg);
+}
+
+.pop:nth-child(2) {
+    background-color: var(--link-bg);
 }
 
 @media (max-width: 960px) {

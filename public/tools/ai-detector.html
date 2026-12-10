@@ -75,7 +75,32 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
         ></script>
 
         <header>
-            <h1 class="column-align flex-center">AI Detector</h1>
+            <div class="column-align flex-center">
+                <h1>AI Detector</h1>
+
+                <p>
+                    A detector made to detect whether a Scratch project is
+                    AI-generated.<br />Click
+                    <a href="../info/ai-detector.html">here</a> for more
+                    information on the detector.
+                </p>
+
+                <br /><br />
+
+                <p>
+                    <span class="pop"
+                        ><i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        Upload a project</span
+                    >
+                    or
+                    <span class="pop"
+                        ><i class="fa-solid fa-globe"></i> enter a project
+                        ID/link</span
+                    >
+                    to get started...
+                </p>
+            </div>
+
             <div
                 class="row-align flex-center menu center"
                 id="project-load-container"
@@ -120,21 +145,20 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             </div>
         </header>
 
-        <main>
+        <main class="column-align flex-center hidden">
             <progress
                 id="processing-progress"
                 max="100"
                 value="0"
                 aria-label="Processing project"
-                hidden
             ></progress>
+            <pre id="score-result"></pre>
 
-            <pre id="score-result">Waiting for project...</pre>
             <br />
-            <hr />
+            <h1 id="results-header">Results</h1>
             <br />
 
-            <div class="row-align flex-space" style="align-items: start">
+            <div class="row-align flex-space hidden" style="align-items: start" id="results">
                 <div class="column-align flex-center">
                     <svg id="pie" viewBox="0 0 32 32">
                         <circle id="pie-bg" r="16" cx="16" cy="16" />

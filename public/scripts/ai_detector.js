@@ -17,7 +17,6 @@ HOW TO COMPLETELY BYPASS THIS DETECTOR
 NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot persist
 */
 
-
 const API_URL = "https://scratch-ai-detector.vercel.app/";
 
 const uploadBtn = document.querySelector("#project-upload");
@@ -25,6 +24,8 @@ const loadBtn = document.querySelector("#project-load");
 const linkInput = document.querySelector("#project-link");
 const output = document.querySelector("#score-result");
 const progress = document.querySelector("#processing-progress");
+const main = document.querySelector("main");
+const results = document.querySelector("#results");
 const downloadCheckBox = document.querySelector("#download-logs");
 
 const pieSlice = document.querySelector("#pie-slice");
@@ -49,16 +50,16 @@ function animateProgress() {
 
 	progress.value += Math.sign(difference) * Math.min(Math.abs(difference), 1);
 	progressAnimationFrame = requestAnimationFrame(animateProgress);
-};
+}
 
-function setProgress (value, instant = false) {
+function setProgress(value, instant = false) {
 	progressTarget = value;
 	if (instant) progress.value = value;
 	else {
 		if (progressAnimationFrame === null)
 			progressAnimationFrame = requestAnimationFrame(animateProgress);
 	}
-};
+}
 
 function waitForProgress() {
 	return new Promise((resolve) => {
@@ -72,12 +73,12 @@ function setBusy(busy) {
 	loadBtn.disabled = busy;
 	progress.hidden = !busy;
 	if (busy) setProgress(0);
-};
+}
 
 function showError(error) {
 	console.error(error);
 	output.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
-};
+}
 
 function resetResults() {
 	pieSlice.style.setProperty("--percent", 0);
@@ -89,13 +90,13 @@ function resetResults() {
 
 	resultsTableBody.innerHTML =
 		"<tr><td>N/A</td><td>N/A</td><td>N/A</td></tr>";
-};
+}
 
 function outputResults(result) {
 	const bandMap = {
 		"Likely AI": "red",
-		"Suspicious": "#ffcc00",
-		"Inconclusive": "gray",
+		Suspicious: "#ffcc00",
+		Inconclusive: "gray",
 		"Likely human": "green",
 	};
 
@@ -116,7 +117,7 @@ function outputResults(result) {
 	// populate results table
 	resultsTableBody.replaceChildren();
 	result["contributions"].forEach(appendContribution);
-};
+}
 
 function appendContribution(contribution) {
 	const row = document.createElement("tr");
@@ -128,7 +129,9 @@ function appendContribution(contribution) {
 	const capitalize = (str) =>
 		str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 
-	testName.textContent = capitalize(contribution["name"].replaceAll("_", " "));
+	testName.textContent = capitalize(
+		contribution["name"].replaceAll("_", " "),
+	);
 	testScore.textContent = `${contribution["units"]} / ${contribution["max_score"]}`;
 	testNotes.textContent = contribution["note"];
 
@@ -137,7 +140,7 @@ function appendContribution(contribution) {
 	row.appendChild(testNotes);
 
 	resultsTableBody.appendChild(row);
-};
+}
 
 async function scoreProject(payload) {
 	const body = JSON.stringify({ ...payload, stream: true });
@@ -172,8 +175,7 @@ async function scoreProject(payload) {
 	let hasStreamedContribution = false;
 
 	function completeResult(result) {
-		if (!result)
-			throw new Error("API response did not contain a score.");
+		if (!result) throw new Error("API response did not contain a score.");
 
 		if (payload.download && typeof result.report !== "string")
 			throw new Error("API response did not contain the report.");
@@ -181,12 +183,11 @@ async function scoreProject(payload) {
 		outputResults(result);
 		setProgress(100);
 
-		if (payload.download)
-			downloadLogs(result.report);
+		if (payload.download) downloadLogs(result.report);
 
 		output.textContent = "Done, see results below.";
 		resultReceived = true;
-	};
+	}
 
 	const contentType = response.headers.get("Content-Type") || "";
 	if (!contentType.includes("text/event-stream")) {
@@ -304,7 +305,7 @@ async function scoreProject(payload) {
 	if (!resultReceived) throw new Error("API stream ended without a score.");
 	await waitForProgress();
 	await new Promise((resolve) => setTimeout(resolve, 500));
-};
+}
 
 async function processSb3(file) {
 	if (typeof JSZip === "undefined") {
@@ -337,7 +338,7 @@ async function processSb3(file) {
 	if (assetFiles.length === 0) setProgress(30);
 
 	return { project, assets };
-};
+}
 
 function openFileDialog() {
 	const input = document.createElement("input");
@@ -352,25 +353,31 @@ function openFileDialog() {
 			if (!file) return;
 
 			setBusy(true);
+			main.classList.remove("hidden");
 			output.textContent = `Reading ${file.name}...`;
 			resetResults();
 
 			try {
 				setProgress(2);
 				output.textContent = "Scoring project...";
+				progress.scrollIntoView({ behavior: "smooth" });
 				const payload = await processSb3(file);
-				await scoreProject({...payload, download: downloadCheckBox.checked});
+				await scoreProject({
+					...payload,
+					download: downloadCheckBox.checked,
+				});
 			} catch (error) {
 				showError(error);
 			} finally {
 				setBusy(false);
+				results.classList.remove("hidden");
 			}
 		},
 		{ once: true },
 	);
 
 	input.click();
-};
+}
 
 function getScratchProjectId(value) {
 	const input = value.trim();
@@ -384,28 +391,35 @@ function getScratchProjectId(value) {
 		throw new Error("Enter a Scratch project ID or project link.");
 	}
 
-	if (!["scratch.mit.edu", "www.scratch.mit.edu", "share.turbowarp.org", "turbowarp.org"].includes(url.hostname)) {
+	if (
+		![
+			"scratch.mit.edu",
+			"www.scratch.mit.edu",
+			"share.turbowarp.org",
+			"turbowarp.org",
+		].includes(url.hostname)
+	) {
 		throw new Error("The link must be a Scratch project link.");
 	}
 
 	const match = (function () {
-		console.log("checking link")
+		console.log("checking link");
 		if (url.hostname == "turbowarp.org") {
-			console.log(url.pathname)
-			return url.pathname.match(/^\/([0-9a-f]+)/)
+			console.log(url.pathname);
+			return url.pathname.match(/^\/([0-9a-f]+)/);
 		} else {
-			return url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/)
+			return url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/);
 		}
-	}) ();
+	})();
 
 	if (!match) {
 		throw new Error("Could not find a project ID in that Scratch link.");
 	}
 
-	console.log(match)
+	console.log(match);
 
 	return match[1];
-};
+}
 
 function downloadLogs(logs) {
 	const blob = new Blob([logs], { type: "text/markdown" });
@@ -424,12 +438,14 @@ uploadBtn.addEventListener("click", openFileDialog);
 
 async function loadProject() {
 	setBusy(true);
+	main.classList.remove("hidden");
 	output.textContent = "Loading project...";
 	resetResults();
 
 	try {
 		const project_id = getScratchProjectId(linkInput.value);
 		setProgress(30);
+		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
 		await scoreProject({ project_id, download: downloadCheckBox.checked });
 		output.textContent = "Done, see results below.";
@@ -437,10 +453,14 @@ async function loadProject() {
 		showError(error);
 	} finally {
 		setBusy(false);
+		results.classList.remove("hidden");
 	}
-};
+}
 
 loadBtn.addEventListener("click", loadProject);
+linkInput.addEventListener("keydown", (event) => {
+	if (event.key === "Enter") loadProject();
+});
 
 const projectId = new URLSearchParams(window.location.search).get("id");
 if (projectId) {
