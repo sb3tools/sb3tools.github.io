@@ -10,10 +10,11 @@ const setTheme = (nextTheme) => {
     localStorage.setItem("theme", nextTheme);
 
     siteLogos.forEach((logo) => {
-        logo.src =
+        const logoName =
             nextTheme === "dark"
-                ? "assets/SB3Tools_wide_dark.svg"
-                : "assets/SB3Tools_wide.svg";
+                ? "SB3Tools_wide_dark.svg"
+                : "SB3Tools_wide.svg";
+        logo.src = new URL(logoName, logo.src).href;
     });
 
     if (themeIcon) {

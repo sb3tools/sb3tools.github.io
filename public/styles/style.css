@@ -90,6 +90,7 @@ nav {
     padding-block: 19px;
     padding-inline-start: 19px;
     padding-inline-end: 24px;
+    margin-bottom: 32px;
     justify-content: space-between;
     width: 100%;
     position: relative;
@@ -178,7 +179,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     display: none;
     position: absolute;
     top: 100%;
-    left: 0;
+    right: 0;
     min-width: 250px;
     background-color: var(--bg);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);

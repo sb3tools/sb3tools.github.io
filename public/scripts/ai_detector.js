@@ -128,7 +128,7 @@ function appendContribution(contribution) {
 	const capitalize = (str) =>
 		str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 
-	testName.textContent = capitalize(contribution["name"].replace("_", " "));
+	testName.textContent = capitalize(contribution["name"].replaceAll("_", " "));
 	testScore.textContent = `${contribution["units"]} / ${contribution["max_score"]}`;
 	testNotes.textContent = contribution["note"];
 

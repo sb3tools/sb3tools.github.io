@@ -6,8 +6,9 @@
         <meta name="robots" content="nosnippet, noindex, noarchive" />
 
         <!-- styles -->
-        <link href="styles/style.css" rel="stylesheet" />
-        <link href="assets/SB3Tools.svg" rel="icon" />
+        <link href="../styles/style.css" rel="stylesheet" />
+        <link rel="stylesheet" href="../styles/ai-detector.css" />
+        <link href="../assets/SB3Tools.svg" rel="icon" />
 
         <!-- fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,19 +26,25 @@
             referrerpolicy="no-referrer"
         />
 
-        <title>SB3Tools - Members</title>
+        <title>SB3Tools - AI Detector Info</title>
     </head>
     <body>
         <nav class="row-align">
-            <a href="index.html" class="no-hover site-logo"
-                ><img
-                    src="assets/SB3Tools_wide.svg"
-                    alt="Logo"
-                    height="40"
+            <a href="../index.html" class="no-hover site-logo"
+                ><img src="../assets/SB3Tools_wide.svg" alt="Logo" height="40"
             /></a>
             <div class="row-align flex-center menu">
                 <div class="dropdown">
-                    <a href="index.html"><i class="fa-solid fa-wrench"></i> Tools</a>
+                    <a href="#"><i class="fa-solid fa-wrench"></i> Tools</a>
+                    <div class="dropdown-menu">
+                        <a href="../tools/ai-detector.html">AI Detector</a>
+                        <a href="#">Project Stats</a>
+                        <a href="#">Stolen Project Detector</a>
+                        <a href="#">Remixtree</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#"><i class="fa-solid fa-circle-info"></i> Info</a>
                     <div class="dropdown-menu">
                         <a href="ai-detector.html">AI Detector</a>
                         <a href="#">Project Stats</a>
@@ -45,19 +52,24 @@
                         <a href="#">Remixtree</a>
                     </div>
                 </div>
-                <a href="#"
-                    ><i class="fa-solid fa-people-group"></i> Members</a
-                >
             </div>
         </nav>
-        <header>
-            <h1>Members</h1>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.js"
+            integrity="sha512-k/tS1RLGBYK9+TGP79lY6eduzdZxq+cPNknIrfy0LGDmJpHxKuv8ynCI6mS3rxPEcc9bto3oxlmd6cR4s2jw+g=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        ></script>
+
+        <header class="column-align flex-center">
+            <h1>AI Detector</h1>
+            Hey! Do not look here, this is a work in progress!
         </header>
 
         <button class="theme" type="button">
             <i class="fa-solid fa-moon"></i>
         </button>
 
-        <script src="scripts/theme.js"></script>
+        <script src="../scripts/theme.js"></script>
     </body>
 </html>
