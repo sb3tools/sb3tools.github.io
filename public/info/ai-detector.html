@@ -57,8 +57,75 @@
 
         <header class="column-align flex-center">
             <h1>AI Detector</h1>
-            Hey! Do not look here, this is a work in progress!
+            This is a work in progress!
         </header>
+
+        <main>
+            <details>
+                <summary>ACS (AI Certainty Score)</summary>
+                <details>
+                    <summary>What is ACS?</summary>
+                    <p>
+                        ACS is an acronym that stands for "AI Certainty Score".
+                        It quantifies the weighted sum of various different
+                        factors in the submitted project and assigns a score
+                        based on the factor itself, and how close it looks to
+                        being machine generated from 0-1.
+                    </p>
+                    <p>
+                        Say a certain factor contributes 100 ACS and is
+                        satisfied at 0.2 out of 1. Our system then multiplies
+                        0.2 by 100 to obtain an ACS contribution score of 20,
+                        and adds it to the total.
+                    </p>
+                </details>
+                <details>
+                    <summary>
+                        Is this system reliable/secure? How can you prevent AI
+                        from defeating ACS?
+                    </summary>
+                    <p>
+                        ACS is locked under API access, making it fundamentally
+                        impossible to ascertain how it works, and makes it
+                        extremely hard for AI to hillclimb the ACS, as the
+                        factors that contribute are various and are kept
+                        intentionally vague to the end user so that no one would
+                        be able to infer it. This is the quality from which
+                        SB3Tools derives its standards, and it has been checked
+                        repeatedly under our team of humans.
+                    </p>
+                </details>
+                <details>
+                    <summary>Notes about ACS</summary>
+                    <p>
+                        ACS varies depending on the project and what it
+                        contains, some may lack factors we test for, while some
+                        have factors we test for but are rarely seen. This is
+                        why you may see your maximum ACS score fluctuate at
+                        times.
+                    </p>
+
+                    <p>
+                        The ACS is a powerful tool, but it is not 100% accurate.
+                        False positives happen and have occurred under our
+                        rigorous testing framework. However, it is a reliable
+                        tool and false readings are rare. False positives are
+                        much more likely than false negatives. What triggers
+                        false positives/raises ACS:
+                    </p>
+                    <ul>
+                        <li>Use of transpilers</li>
+                        <li>Use of project.json minimizers</li>
+                    </ul>
+                </details>
+            </details>
+            <details>
+                <summary>How does the detector work?</summary>
+                The detector is currently closed-source, so we cannot disclose
+                that. This makes it extremely hard for agents to hillclimb the
+                scoring algorithm to mimic human projects.
+            </details>
+        </main>
 
         <button class="theme" type="button">
             <i class="fa-solid fa-moon"></i>

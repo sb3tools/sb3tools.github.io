@@ -51,6 +51,33 @@ body {
     min-height: 100vh;
 }
 
+details {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+details p {
+    margin: 0;
+}
+
+details p + p, details p + ul {
+    margin-top: 8px;
+}
+
+details details {
+    margin-left: 16px;
+}
+
+ul {
+    margin-left: 32px;
+}
+
+summary {
+    font-weight: bold;
+    cursor: pointer;
+    padding: 6px;
+}
+
 footer {
     margin-top: 64px;
     opacity: 0.5;
