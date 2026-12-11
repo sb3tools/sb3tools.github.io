@@ -217,8 +217,6 @@ async function scoreProject(payload) {
 			const stage =
 				typeof data.stage === "string" ? data.stage : "Scoring project";
 			const stageLabel = stage.charAt(0).toUpperCase() + stage.slice(1);
-			const detail =
-				typeof data.detail === "string" ? `: ${data.detail}` : "";
 			if (
 				Number.isFinite(data.completed) &&
 				Number.isFinite(data.total) &&
@@ -245,9 +243,9 @@ async function scoreProject(payload) {
 						),
 					),
 				);
-				output.textContent = `${stageLabel}${detail} (${data.completed}/${data.total})...`;
+				output.textContent = `${stageLabel} (${data.completed}/${data.total})...`;
 			} else {
-				output.textContent = `${stageLabel}${detail}...`;
+				output.textContent = `${stageLabel}...`;
 			}
 		} else if (event === "result") {
 			completeResult(data.result);
