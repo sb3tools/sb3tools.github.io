@@ -52,7 +52,6 @@ body {
 }
 
 footer {
-    margin-bottom: 64px;
     margin-top: 64px;
     opacity: 0.5;
 }
@@ -238,7 +237,8 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
         gap: 16px;
     }
 
-    .row-align, .column-align {
+    .row-align,
+    .column-align {
         align-items: center;
     }
 }

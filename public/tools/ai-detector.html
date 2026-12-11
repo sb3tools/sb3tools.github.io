@@ -162,14 +162,31 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
 
             <h2>This project is <span id="verdict">not scored yet</span></h2>
             <h3>Confidence: <span id="confidence">N/A</span></h3>
+
+            <div
+                id="how-to-read-results"
+                aria-labelledby="how-to-read-results-heading"
+            >
+                <h2 id="how-to-read-results-heading">How to read results</h2>
+                <p>
+                    The score and verdict are indicators based on patterns in a
+                    project. They are not definitive evidence that a project was
+                    created by AI or by a human.
+                </p>
+                <p>
+                    Use the result as a starting point for further review,
+                    especially when the confidence is low or the result is
+                    inconclusive.
+                </p>
+                <p>
+                    Most scoring details are not shown here to prevent agents
+                    from hillclimbing the ACS.
+                </p>
+            </div>
         </main>
 
         <footer class="column-align flex-center text-center">
-            <p>
-                <strong>Disclosure: </strong>Results from this detector are not
-                definitive evidence of AI generation; still, they are good
-                heuristics!
-            </p>
+            <p>Made by the SB3Tools team</p>
         </footer>
 
         <button class="theme" type="button">
