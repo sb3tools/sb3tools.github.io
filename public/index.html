@@ -7,13 +7,14 @@
 
         <!-- styles -->
         <link href="styles/style.css" rel="stylesheet" />
+        <link rel="stylesheet" href="styles/index.css" />
         <link href="assets/SB3Tools.svg" rel="icon" />
 
         <!-- fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Hedvig+Letters+Serif:opsz@12..24&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
             rel="stylesheet"
         />
 
@@ -41,44 +42,47 @@
             /></a>
             <div class="row-align flex-center menu">
                 <div class="dropdown">
-                    <a href="#"><i class="fa-solid fa-wrench"></i> Tools</a>
+                    <a href="#">Tools</a>
                     <div class="dropdown-menu">
                         <a href="tools/ai-detector.html">AI Detector</a>
                     </div>
                 </div>
-                <div class="dropdown">
-                    <a href="#"><i class="fa-solid fa-circle-info"></i> Info</a>
-                    <div class="dropdown-menu">
-                        <a href="info/ai-detector.html">AI Detector</a>
-                    </div>
-                </div>
+                <a href="#">Contributors</a>
+                <a href="#">Vision</a>
             </div>
-        </nav>
-        <header>
-            <div class="row-align flex-center">
-                <img src="assets/SB3Tools.svg" width="200" height="200" />
-                <div class="column-align">
-                    <h1>SB3Tools</h1>
-                    <p>A collection of tools for Scratch projects.</p>
-                </div>
-            </div>
-        </header>
-
-        <main class="flex-center">
-            <p style="text-align: center">
-                A collection of tools for Scratch projects, featuring an AI
-                detector with other tools coming soon.
-            </p>
-
-            <button class="theme" type="button">
-                <i class="fa-solid fa-moon"></i>
+            <button type="button" id="ai-detector-btn">
+                AI Detector <i class="fa-solid fa-arrow-right"></i>
             </button>
+        </nav>
+
+        <main class="row-align column-align flex-center">
+            <h1>
+                A collection of <span id="tools">tools</span> for<br /><span
+                    id="scratch"
+                    ><svg
+                        viewBox="0 -16 298 110"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M0 0C0 -8.837 7.163 -16 16 -16H47.911C52.065 -16 55.801 -13.474 57.347 -9.619C58.894 -5.764 62.629 -3.238 66.783 -3.238H109.355C113.508 -3.238 117.244 -5.764 118.79 -9.619C120.337 -13.474 124.073 -16 128.226 -16H282C290.837 -16 298 -8.837 298 0V65.238C298 74.074 290.837 81.238 282 81.238H128.226C124.073 81.238 120.337 83.764 118.79 87.619C117.244 91.474 113.508 94 109.355 94H66.783C62.629 94 58.894 91.474 57.347 87.619C55.801 83.764 52.065 81.238 47.911 81.238H16C7.163 81.238 0 74.074 0 65.238V0Z"
+                            transform="translate(0, 4)"
+                        ></path></svg
+                    ><span>Scratch</span></span
+                >
+                projects
+            </h1>
         </main>
 
         <footer class="column-align flex-center text-center">
             <p>Made by the SB3Tools team</p>
         </footer>
 
+        <button class="theme" type="button">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
         <script src="scripts/theme.js"></script>
+        <script src="scripts/index.js"></script>
     </body>
 </html>

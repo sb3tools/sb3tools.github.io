@@ -197,7 +197,7 @@ main {
     height: 30px;
     margin-bottom: 12px;
     opacity: 0;
-    transition: opacity 300ms ease;
+    transition: opacity 200ms ease;
 }
 
 #processing-progress[hidden] {
@@ -218,7 +218,7 @@ main > .row-align > .column-align:first-child {
     --verdict-col: gray;
     color: var(--verdict-col);
 
-    transition: color 250ms ease;
+    transition: color 200ms ease;
 }
 
 .acs-meter {
@@ -258,7 +258,7 @@ main > .row-align > .column-align:first-child {
 
 .fill {
     height: 100%;
-    transition: width 0.25s ease;
+    transition: width 200ms ease;
 }
 
 .negative-fill {

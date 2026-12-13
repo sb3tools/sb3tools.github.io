@@ -1,0 +1,115 @@
+#ai-detector-btn {
+    padding: 2px 32px;
+
+    background-color: var(--block-orange);
+    border: none;
+    color: var(--bg);
+
+    cursor: pointer;
+    position: relative;
+}
+
+#ai-detector-btn::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(--block-orange-dark);
+    z-index: -1;
+    left: 0;
+    bottom: -4px;
+}
+
+#ai-detector-btn::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: -2px;
+    z-index: -1;
+    border: 2px solid var(--text);
+
+    --reveal-angle: 0deg;
+    -webkit-mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+    mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+
+    pointer-events: none;
+    transition: --reveal-angle 450ms ease-out;
+}
+
+#ai-detector-btn:hover {
+    transform: translateY(4px);
+}
+
+#ai-detector-btn:hover::before {
+    bottom: 0;
+}
+
+#ai-detector-btn:hover::after {
+    --reveal-angle: 360deg;
+}
+
+main {
+    flex: 1;
+}
+
+h1,
+#tools,
+#scratch > span {
+    font-family: "Hedvig Letters Serif", serif;
+    text-align: center;
+    font-weight: normal;
+    font-size: 40px;
+}
+
+#tools {
+    font-style: italic;
+}
+
+#scratch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 149px;
+    height: 70px;
+    color: var(--bg);
+    isolation: isolate;
+    vertical-align: middle;
+}
+
+#scratch svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+#scratch path {
+    fill: var(--block-orange);
+}
+
+#scratch path::after {
+    fill: var(--block-orange-dark);
+    z-index: -2;
+    position: absolute;
+    content: '';
+    width: 100%;
+    height: 100%;
+    left: 0;
+    bottom: -4px;
+}
+
+#scratch > span {
+    position: relative;
+    font-family: "Hedvig Letters Serif", serif;
+}

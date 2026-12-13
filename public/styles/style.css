@@ -9,14 +9,23 @@
     padding: 0;
     box-sizing: border-box;
 
-    font-family: "Montserrat", sans-serif;
+    font-family: "DM Sans", sans-serif;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition:
+        color 200ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease !important;
 }
 
 :root {
-    --bg: #fff;
+    --bg: #F8F8F8;
     --text: #000;
 
-    --nav-bg: #ddd;
     --nav-link: #002;
     --nav-hover: #00f;
 
@@ -25,6 +34,10 @@
     --container: #5ca0ff;
     --container-light: #c2dbff;
     --container-dark: #376ae1;
+
+    --block-yellow: #F5B187;
+    --block-orange: #F78944;
+    --block-orange-dark: #DD702B;
 }
 
 :root[data-theme="dark"] {
@@ -118,11 +131,10 @@ footer {
 }
 
 .menu {
-    gap: 80px;
+    gap: 40px;
 }
 
 nav {
-    background-color: var(--nav-bg);
     padding-block: 19px;
     padding-inline-start: 19px;
     padding-inline-end: 24px;
@@ -215,7 +227,8 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     display: none;
     position: absolute;
     top: 100%;
-    right: 0;
+    left: 50%;
+    translate: -50% 0;
     min-width: 250px;
     background-color: var(--bg);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
