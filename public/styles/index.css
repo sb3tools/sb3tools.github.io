@@ -62,11 +62,30 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
+}
 
-    background-image: url("../assets/SB3Tools_bg.svg");
-    background-size: max(75vw, 650px) auto;
-    background-position: center center;
-    background-repeat: no-repeat;
+.bg-art {
+    position: absolute;
+    height: 80%;
+    aspect-ratio: 1427 / 722;
+    overflow: clip;
+}
+
+.bg-art img,
+.bg-art canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+}
+
+.bg-art img {
+    object-fit: fill;
+}
+
+.bg-art canvas {
+    pointer-events: none;
 }
 
 h1,
@@ -77,6 +96,11 @@ h1,
     font-weight: normal;
     font-size: max(30px, 3vw);
     line-height: 1.3;
+}
+
+h1 {
+    position: relative;
+    z-index: 1;
 }
 
 #tools {
@@ -105,7 +129,7 @@ h1,
     width: 100%;
     height: 100%;
     z-index: -1;
-    filter: drop-shadow(0px 0.1em 0px var(--block-orange-dark))
+    filter: drop-shadow(0px 0.1em 0px var(--block-orange-dark));
 }
 
 #scratch path {
