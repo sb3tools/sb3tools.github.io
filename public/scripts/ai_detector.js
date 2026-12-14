@@ -197,11 +197,10 @@ async function scoreProject(payload) {
 		const dataLines = [];
 
 		for (const line of eventText.split(/\r\n|\r|\n/)) {
-			if (line.startsWith("event:")) {
+			if (line.startsWith("event:"))
 				event = line.slice(6).trim();
-			} else if (line.startsWith("data:")) {
+			else if (line.startsWith("data:"))
 				dataLines.push(line.slice(5).replace(/^ /, ""));
-			}
 		}
 
 		if (dataLines.length === 0) return;
@@ -247,13 +246,12 @@ async function scoreProject(payload) {
 			} else {
 				output.textContent = `${stageLabel}...`;
 			}
-		} else if (event === "result") {
+		} else if (event === "result")
 			completeResult(data.result);
-		} else if (event === "error") {
+		else if (event === "error")
 			throw new Error(
 				data.error || "API failed while scoring the project.",
 			);
-		}
 	};
 
 	try {
@@ -280,23 +278,20 @@ async function scoreProject(payload) {
 }
 
 async function processSb3(file) {
-	if (typeof JSZip === "undefined") {
+	if (typeof JSZip === "undefined")
 		throw new Error("JSZip is not loaded.");
-	}
 
 	setProgress(5);
 	const zip = await JSZip.loadAsync(file);
 	setProgress(10);
 	const projectFile = zip.file("project.json");
 
-	if (!projectFile) {
+	if (!projectFile)
 		throw new Error("Invalid SB3 file: project.json not found.");
-	}
 
 	const project = JSON.parse(await projectFile.async("string"));
-	if (!project || typeof project !== "object" || Array.isArray(project)) {
+	if (!project || typeof project !== "object" || Array.isArray(project))
 		throw new Error("project.json must contain a JSON object.");
-	}
 	setProgress(15);
 
 	const assets = {};
@@ -368,25 +363,18 @@ function getScratchProjectId(value) {
 			"share.turbowarp.org",
 			"turbowarp.org",
 		].includes(url.hostname)
-	) {
+	)
 		throw new Error("The link must be a Scratch project link.");
-	}
 
 	const match = (function () {
-		console.log("checking link");
-		if (url.hostname == "turbowarp.org") {
-			console.log(url.pathname);
+		if (url.hostname == "turbowarp.org")
 			return url.pathname.match(/^\/([0-9a-f]+)/);
-		} else {
+		else
 			return url.pathname.match(/^\/projects\/([0-9a-f-]+)\/?$/);
-		}
 	})();
 
-	if (!match) {
+	if (!match)
 		throw new Error("Could not find a project ID in that Scratch link.");
-	}
-
-	console.log(match);
 
 	return match[1];
 }
