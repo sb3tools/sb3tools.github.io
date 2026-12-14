@@ -405,7 +405,7 @@ async function loadProject() {
 	try {
 		const project_id = getScratchProjectId(linkInput.value);
 		const searchParams = new URLSearchParams(window.location.search);
-		if (!searchParams.has("id")) {
+		if (!searchParams.has("id") || searchParams.get('id') !== project_id) {
 			searchParams.set("id", project_id);
 			window.location.search = searchParams.toString();
 			return;
@@ -414,7 +414,7 @@ async function loadProject() {
 		setProgress(30);
 		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
-		await scoreProject({ project_id });
+		await scoreProject({ project_id: project_id });
 		output.textContent = "Done, see results below.";
 		results.classList.remove("hidden");
 	} catch (error) {
