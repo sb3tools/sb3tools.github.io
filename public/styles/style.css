@@ -285,6 +285,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
 
     nav .menu {
         gap: 16px;
+        flex-wrap: wrap;
     }
 
     .row-align,
@@ -293,7 +294,14 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     }
     
     .dropdown-menu {
-        translate: 0 0;
+        position: absolute;
+        top: 100%;
         left: 0;
+        translate: none;
+        width: min(250px, calc(100vw - 32px));
+        min-width: 0;
+        max-width: calc(100vw - 32px);
+        margin-top: 8px;
+        box-shadow: none;
     }
 }

@@ -9,11 +9,44 @@
     --details-hover: var(--block-yellow);
 }
 
+header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
 main {
+    width: 100%;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     padding: 16px;
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a) {
+    text-decoration: none;
+    color: var(--link-hover);
+    position: relative;
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a)::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--link-hover);
+
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 200ms ease-out;
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a):hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
 }
 
 summary {
@@ -29,7 +62,8 @@ summary::-webkit-details-marker {
 }
 
 summary::after {
-    content: "›";
+    content: "\f054";
+    font-family: "Font Awesome 7 Free";
     display: inline-block;
     margin-left: 0.5rem;
     transition: transform 0.2s ease;

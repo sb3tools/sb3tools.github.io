@@ -40,8 +40,13 @@
                         <a href="../tools/ai-detector.html">AI Detector</a>
                     </div>
                 </div>
+                <div class="dropdown">
+                    <a href="#">Info</a>
+                    <div class="dropdown-menu">
+                        <a href="../info/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
                 <a href="#">Contributors</a>
-                <a href="#">Vision</a>
             </div>
         </nav>
         <script
@@ -51,12 +56,47 @@
             referrerpolicy="no-referrer"
         ></script>
 
-        <header class="column-align flex-center">
+        <header>
             <h1>AI Detector - Information</h1>
-            This is a work in progress!
         </header>
 
         <main>
+            <details>
+                <summary>Project uploads</summary>
+                <details>
+                    <summary>Where will my uploaded projects go?</summary>
+                    <p>
+                        Local project uploads are sent to the API for detection
+                        only.
+                    </p>
+                </details>
+                <details>
+                    <summary>
+                        What is the upload limit for local project uploads?
+                    </summary>
+                    <p>
+                        There is a 4 MiB upload limit for local uploads to stay
+                        below Vercel's body size limit.
+                    </p>
+                </details>
+                <details>
+                    <summary>
+                        What should I do if my project exceeds the upload limit?
+                    </summary>
+                    <p>You can either:</p>
+                    <ul>
+                        <li>
+                            Upload and share your project on
+                            <a href="http://scratch.mit.edu">Scratch</a>
+                        </li>
+                        <li>
+                            Upload your project to
+                            <a href="http://share.turbowarp.org">Placeholder</a>
+                        </li>
+                    </ul>
+                    <p>then copy the project link to the AI Detector.</p>
+                </details>
+            </details>
             <details>
                 <summary>ACS (AI Certainty Score)</summary>
                 <details>
@@ -86,9 +126,12 @@
                         extremely hard for AI to hillclimb the ACS, as the
                         factors that contribute are various and are kept
                         intentionally vague to the end user so that no one would
-                        be able to infer it. This is the quality from which
-                        SB3Tools derives its standards, and it has been checked
-                        repeatedly under our team of humans.
+                        be able to infer it.
+                    </p>
+                    <p>
+                        This is the quality from which SB3Tools derives its
+                        standards, and it has been checked repeatedly under our
+                        team of humans.
                     </p>
                 </details>
                 <details>
@@ -117,7 +160,9 @@
             </details>
             <details>
                 <summary>How does the detector work?</summary>
-                We cannot disclose how the detector works, as it could easily be reverse-engineered when we do, which would make the detector completely useless.
+                We cannot disclose how the detector works, as it could easily be
+                reverse-engineered when we do, which would make the detector
+                completely useless.
             </details>
         </main>
 
