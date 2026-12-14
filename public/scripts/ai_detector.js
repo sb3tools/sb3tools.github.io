@@ -404,6 +404,13 @@ async function loadProject() {
 
 	try {
 		const project_id = getScratchProjectId(linkInput.value);
+		const searchParams = new URLSearchParams(window.location.search);
+		if (!searchParams.has("id")) {
+			searchParams.set("id", project_id);
+			window.location.search = searchParams.toString();
+			return;
+		}
+
 		setProgress(30);
 		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
