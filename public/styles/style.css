@@ -329,3 +329,16 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
         box-shadow: none;
     }
 }
+
+@supports (-webkit-touch-callout: none) {
+    @media (max-width: 768px) {
+        #shader {
+            display: none;
+        }
+
+        .bg-art {
+            width: 95vw;
+            height: auto;
+        }
+    }
+}
