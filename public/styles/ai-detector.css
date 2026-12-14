@@ -280,6 +280,35 @@ main > .row-align > .column-align:first-child {
     color: var(--link-bg);
 }
 
+h1 {
+    font-family: "Hedvig Letters Serif", serif;
+}
+
+a {
+    text-decoration: none;
+    color: var(--link-hover);
+    position: relative;
+}
+
+a::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--link-hover);
+
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 200ms ease-out;
+}
+
+a:hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
+}
+
 @media (max-width: 960px) {
     #project-load-container {
         flex-direction: column;

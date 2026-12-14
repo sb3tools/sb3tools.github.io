@@ -57,13 +57,6 @@
     --reveal-angle: 360deg;
 }
 
-main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
 .bg-art {
     position: absolute;
     height: 80%;

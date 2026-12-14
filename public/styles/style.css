@@ -26,8 +26,8 @@ html.theme-transition *::after {
     --bg: #F8F8F8;
     --text: #000;
 
-    --nav-link: #002;
-    --nav-hover: #00f;
+    --link: #002;
+    --link-hover: #00f;
 
     --dropdown-hover: #f1f1f1;
 
@@ -46,8 +46,8 @@ html.theme-transition *::after {
     --text: #f5f5f5;
 
     --nav-bg: #242424;
-    --nav-link: #e5e5ff;
-    --nav-hover: #8fb2ff;
+    --link: #e5e5ff;
+    --link-hover: #8fb2ff;
 
     --dropdown-hover: #303030;
 
@@ -62,6 +62,13 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 details {
@@ -146,7 +153,7 @@ nav {
 }
 
 nav a {
-    color: var(--nav-link);
+    color: var(--link);
     text-decoration: none;
     position: relative;
     display: inline-flex;
@@ -164,7 +171,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
     height: 2px;
     bottom: -4px;
     left: 0;
-    background-color: var(--nav-link);
+    background-color: var(--link);
 
     transform: scaleX(0);
     transform-origin: bottom right;
@@ -174,11 +181,11 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
 }
 
 nav a:hover {
-    color: var(--nav-hover);
+    color: var(--link-hover);
 }
 
 nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
-    background-color: var(--nav-hover);
+    background-color: var(--link-hover);
     transform: scaleX(1);
     transform-origin: bottom left;
 }
