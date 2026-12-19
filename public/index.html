@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="nosnippet, noindex, noarchive" />
 
+        <script src="scripts/theme.js"></script>
         <!-- styles -->
         <link href="styles/style.css" rel="stylesheet" />
         <link rel="stylesheet" href="styles/index.css" />
@@ -15,6 +16,10 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Hedvig+Letters+Serif:opsz@12..24&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@1&family=Instrument+Sans:ital@1&family=PT+Serif:ital@1&display=swap&text=tools"
             rel="stylesheet"
         />
 
@@ -63,23 +68,27 @@
         <main class="row-align column-align flex-center">
             <div class="bg-art">
                 <img src="assets/SB3Tools_bg.svg" alt="" id="bg" />
-                <canvas id="shader"></canvas>
             </div>
 
             <h1>
-                A collection of <span id="tools">tools</span> for<br /><span
+                A collection of
+                <span id="tools"><span>tools</span></span> for<br /><span
                     id="scratch"
-                    ><svg
+                    data-block="stack"
+                >
+                    <svg
                         viewBox="0 -16 298 110"
                         aria-hidden="true"
                         focusable="false"
                     >
                         <path
-                            d="M0 0C0 -8.837 7.163 -16 16 -16H47.911C52.065 -16 55.801 -13.474 57.347 -9.619C58.894 -5.764 62.629 -3.238 66.783 -3.238H109.355C113.508 -3.238 117.244 -5.764 118.79 -9.619C120.337 -13.474 124.073 -16 128.226 -16H282C290.837 -16 298 -8.837 298 0V65.238C298 74.074 290.837 81.238 282 81.238H128.226C124.073 81.238 120.337 83.764 118.79 87.619C117.244 91.474 113.508 94 109.355 94H66.783C62.629 94 58.894 91.474 57.347 87.619C55.801 83.764 52.065 81.238 47.911 81.238H16C7.163 81.238 0 74.074 0 65.238V0Z"
+                            class="scratch-shape"
                             transform="translate(0, 4)"
-                        ></path></svg
-                    ><span>Scratch</span></span
-                >
+                            d="M0 0C0 -8.837 7.163 -16 16 -16C26.637 -16 37.274 -16 47.911 -16C52.065 -16 55.801 -13.474 57.347 -9.619C58.894 -5.764 62.629 -3.238 66.783 -3.238C80.974 -3.238 95.164 -3.238 109.355 -3.238C113.508 -3.238 117.244 -5.764 118.79 -9.619C120.337 -13.474 124.073 -16 128.226 -16C179.484 -16 230.742 -16 282 -16C290.837 -16 298 -8.837 298 0C298 21.746 298 43.492 298 65.238C298 74.074 290.837 81.238 282 81.238C230.742 81.238 179.484 81.238 128.226 81.238C124.073 81.238 120.337 83.764 118.79 87.619C117.244 91.474 113.508 94 109.355 94C95.164 94 80.974 94 66.783 94C62.629 94 58.894 91.474 57.347 87.619C55.801 83.764 52.065 81.238 47.911 81.238C37.274 81.238 26.637 81.238 16 81.238C7.163 81.238 0 74.074 0 65.238C0 43.492 0 21.746 0 0Z"
+                        ></path>
+                    </svg>
+                    <span>Scratch</span>
+                </span>
                 projects
             </h1>
         </main>
@@ -92,8 +101,6 @@
             <i class="fa-solid fa-moon"></i>
         </button>
 
-        <script src="scripts/theme.js"></script>
         <script src="scripts/index.js"></script>
-        <script src="scripts/blocks_bg.js"></script>
     </body>
 </html>
