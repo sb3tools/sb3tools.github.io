@@ -51,11 +51,24 @@ Promise.allSettled(
 });
 
 const scratch = document.querySelector("#scratch");
+const scratchShape = scratch.querySelector(".scratch-shape");
+const hatMorph = scratchShape.querySelector('[data-morph="hat"]');
+const stackMorph = scratchShape.querySelector('[data-morph="stack"]');
 const variants = ["stack", "hat", "motion", "event", "sound"];
 let variant = 0;
+let previousVariant = "stack";
 setInterval(() => {
-	if (!motion.matches)
-		scratch.dataset.block = variants[++variant % variants.length];
+	if (motion.matches)
+		return;
+
+	const nextVariant = variants[++variant % variants.length];
+	if (nextVariant === "hat")
+		hatMorph.beginElement();
+	else if (previousVariant === "hat")
+		stackMorph.beginElement();
+	
+	scratch.dataset.block = nextVariant;
+	previousVariant = nextVariant;
 }, 4300);
 
 const svgNode = (tag, attributes = {}) => {
