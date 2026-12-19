@@ -19,7 +19,7 @@
 }
 
 html.theme-ready {
-    transition: --theme-mix 220ms cubic-bezier(.2, 0, 0, 1);
+    transition: --theme-mix 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root {
@@ -33,9 +33,9 @@ html.theme-ready {
     --container-light: color-mix(in oklab, #c2dbff, #243a5a var(--theme-mix));
     --container-dark: color-mix(in oklab, #376ae1, #78a6ff var(--theme-mix));
 
-    --block-yellow: #F5B187;
-    --block-orange: #F78944;
-    --block-orange-dark: #DD702B;
+    --block-yellow: #f5b187;
+    --block-orange: #f78944;
+    --block-orange-dark: #dd702b;
 }
 
 :root[data-theme="dark"] {
@@ -43,7 +43,9 @@ html.theme-ready {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html.theme-ready { transition: none; }
+    html.theme-ready {
+        transition: none;
+    }
 }
 
 body {
@@ -74,7 +76,8 @@ details p {
     margin: 0;
 }
 
-details p + p, details p + ul {
+details p + p,
+details p + ul {
     margin-top: 8px;
 }
 
@@ -174,7 +177,6 @@ nav a {
     align-items: center;
     gap: 6px;
     cursor: pointer;
-
 }
 
 nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
@@ -275,6 +277,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
 }
 
 .theme {
+    aspect-ratio: 1;
     font-size: larger;
     position: fixed;
     right: 20px;
@@ -284,6 +287,13 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     color: var(--text);
     background-color: color-mix(in oklab, #efefef, #303030 var(--theme-mix));
     border: 1px solid color-mix(in oklab, #777, #a1a1a1 var(--theme-mix));
+    box-shadow: 0 0 0 color-mix(in oklab, #777, #a1a1a1 var(--theme-mix));
+    border-radius: 4px;
+    transition: box-shadow 300ms ease;
+}
+
+.theme:hover {
+    box-shadow: 0 0 8px color-mix(in oklab, #474747, #6d6d6d var(--theme-mix));
 }
 
 .theme i {
@@ -295,8 +305,12 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     place-items: center;
 }
 
-.theme .fa-sun { opacity: calc(100% - var(--theme-mix)); }
-.theme .fa-moon { opacity: var(--theme-mix); }
+.theme .fa-sun {
+    opacity: calc(100% - var(--theme-mix));
+}
+.theme .fa-moon {
+    opacity: var(--theme-mix);
+}
 
 @media (max-width: 768px) {
     body > .row-align:not(nav),
@@ -318,7 +332,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     .column-align {
         align-items: center;
     }
-    
+
     .dropdown-menu {
         position: absolute;
         top: 100%;
