@@ -14,6 +14,7 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="nosnippet, noindex, noarchive" />
 
+        <script src="../scripts/theme.js"></script>
         <!-- styles -->
         <link href="../styles/style.css" rel="stylesheet" />
         <link rel="stylesheet" href="../styles/ai-detector.css" />
@@ -141,28 +142,20 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             <br />
 
             <div class="row-align flex-center hidden" id="results">
-                <div
-                    class="acs-meter"
-                    role="meter"
-                    aria-label="Score"
-                    aria-valuenow="-50"
-                    aria-valuemin="-100"
-                    aria-valuemax="1980"
-                >
-                    <div class="track negative-track">
-                        <div class="fill negative-fill"></div>
+                <div class="meter-wrap">
+                    <div class="acs-meter" role="meter" aria-label="Score"
+                         aria-valuenow="0" aria-valuemin="-100" aria-valuemax="1980">
+                        <div class="acs-fill"></div>
+                        <div class="acs-marker"></div>
                     </div>
-                    <div class="zero-marker" title="0"></div>
-                    <div class="track positive-track">
-                        <div class="fill positive-fill" style="width: 0%"></div>
-                    </div>
+                    <div id="meter-ticks"></div>
                 </div>
 
                 <h4 id="score-fraction">0 / 0 ACS</h4>
             </div>
 
-            <h2>This project is <span id="verdict">not scored yet</span></h2>
-            <h3>Confidence: <span id="confidence">N/A</span></h3>
+            <h2 id="result-verdict" hidden>This project is <span id="verdict"></span></h2>
+            <h3 id="result-confidence" hidden>Confidence: <span id="confidence"></span></h3>
 
             <div
                 id="how-to-read-results"
@@ -194,7 +187,6 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             <i class="fa-solid fa-moon"></i>
         </button>
 
-        <script src="../scripts/theme.js"></script>
         <script src="../scripts/ai_detector.js"></script>
     </body>
 </html>

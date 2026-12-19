@@ -4,6 +4,12 @@
     initial-value: 0deg;
 }
 
+@property --theme-mix {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -12,28 +18,20 @@
     font-family: "DM Sans", sans-serif;
 }
 
-html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
-    transition:
-        color 200ms ease,
-        background-color 200ms ease,
-        border-color 200ms ease !important;
+html.theme-ready {
+    transition: --theme-mix 220ms cubic-bezier(.2, 0, 0, 1);
 }
 
 :root {
-    --bg: #F8F8F8;
-    --text: #000;
-
-    --link: #002;
-    --link-hover: #00f;
-
-    --dropdown-hover: #f1f1f1;
-
-    --container: #5ca0ff;
-    --container-light: #c2dbff;
-    --container-dark: #376ae1;
+    --theme-mix: 0%;
+    --bg: color-mix(in oklab, #f8f8f8, #121212 var(--theme-mix));
+    --text: color-mix(in oklab, #000, #f5f5f5 var(--theme-mix));
+    --link: color-mix(in oklab, #002, #e5e5ff var(--theme-mix));
+    --link-hover: color-mix(in oklab, #00f, #8fb2ff var(--theme-mix));
+    --dropdown-hover: color-mix(in oklab, #f1f1f1, #303030 var(--theme-mix));
+    --container: color-mix(in oklab, #5ca0ff, #315fa8 var(--theme-mix));
+    --container-light: color-mix(in oklab, #c2dbff, #243a5a var(--theme-mix));
+    --container-dark: color-mix(in oklab, #376ae1, #78a6ff var(--theme-mix));
 
     --block-yellow: #F5B187;
     --block-orange: #F78944;
@@ -41,19 +39,11 @@ html.theme-transition *::after {
 }
 
 :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #121212;
-    --text: #f5f5f5;
+    --theme-mix: 100%;
+}
 
-    --nav-bg: #242424;
-    --link: #e5e5ff;
-    --link-hover: #8fb2ff;
-
-    --dropdown-hover: #303030;
-
-    --container: #315fa8;
-    --container-light: #243a5a;
-    --container-dark: #78a6ff;
+@media (prefers-reduced-motion: reduce) {
+    html.theme-ready { transition: none; }
 }
 
 body {
@@ -185,7 +175,6 @@ nav a {
     gap: 6px;
     cursor: pointer;
 
-    transition: color 200ms ease-out;
 }
 
 nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
@@ -199,9 +188,7 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
 
     transform: scaleX(0);
     transform-origin: bottom right;
-    transition:
-        transform 200ms ease-out,
-        background-color 200ms ease-out;
+    transition: transform 200ms ease-out;
 }
 
 nav a:hover {
@@ -294,7 +281,22 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     bottom: 20px;
     padding: 8px;
     cursor: pointer;
+    color: var(--text);
+    background-color: color-mix(in oklab, #efefef, #303030 var(--theme-mix));
+    border: 1px solid color-mix(in oklab, #777, #a1a1a1 var(--theme-mix));
 }
+
+.theme i {
+    grid-area: 1 / 1;
+}
+
+.theme:has(.fa-sun + .fa-moon) {
+    display: inline-grid;
+    place-items: center;
+}
+
+.theme .fa-sun { opacity: calc(100% - var(--theme-mix)); }
+.theme .fa-moon { opacity: var(--theme-mix); }
 
 @media (max-width: 768px) {
     body > .row-align:not(nav),

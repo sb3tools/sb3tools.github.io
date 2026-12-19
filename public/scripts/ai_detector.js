@@ -22,10 +22,22 @@ const verdict = document.querySelector("#verdict");
 const confidence = document.querySelector("#confidence");
 const acsMeter = document.querySelector(".acs-meter");
 
-const negFill = acsMeter.querySelector(".negative-fill");
-const posFill = acsMeter.querySelector(".positive-fill");
+const title = document.querySelector("#results-header");
+const ticks = document.querySelector("#meter-ticks");
+const verdictRow = document.querySelector("#result-verdict");
+const confidenceRow = document.querySelector("#result-confidence");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const METER_DURATION = 1650;
 
-const resultsTableBody = document.querySelector("#results-table tbody");
+const verdictColors = {
+	"Likely human": "#198340",
+	Inconclusive: "#777d86",
+	Suspicious: "#c8870c",
+	"Likely AI-generated": "#d83832",
+};
+let meterObserver = null;
+let meterFrame = 0;
+let meterVersion = 0;
 
 let progressTarget = progress.value;
 let progressAnimationFrame = null;
@@ -74,63 +86,152 @@ function showError(error) {
 }
 
 function resetResults() {
+	meterVersion++; // invalidates callbacks from older animations
+	meterObserver?.disconnect();
+	meterObserver = null;
+	cancelAnimationFrame(meterFrame);
+
 	results.classList.add("hidden");
-	setMeter(-100, 1980, 0, "transparent");
-
-	scoreFraction.textContent = "0 ACS";
-	verdict.textContent = "not scored yet";
-	verdict.style.setProperty("--verdict-col", "gray");
-
-	confidence.textContent = "N/A";
+	acsMeter.style.setProperty("--position", "0%");
+	title.textContent = "Results";
+	verdictRow.hidden = confidenceRow.hidden = true;
 }
 
-function setMeter(min, max, value, color) {
-	const clamped = Math.max(min, Math.min(max, value));
-	const totalSpan = Math.abs(min) + max;
-	const zeroPercent = (Math.abs(min) / totalSpan) * 100;
+function outputResults(result, uploadTitle) {
+	const scale = result.score_scale || {};
+	const min = scale.min ?? -100;
+	const max = result.max_units;
+	const value = result.units;
+	const band = result.band;
+	const human = scale.human_eligible ?? result.human_bonus < 0;
+	const boundaries = [
+		min,
+		scale.likely_human_below ?? 50,
+		scale.suspicious_from ?? 150,
+		scale.likely_generated_from ?? 400,
+	];
 
-	acsMeter.style.setProperty("--zero-pos", `${zeroPercent}%`);
+	// score -> 0-100 position on meter
+	const place = (score) => (100 * (score - min)) / (max - min);
+	// same but as a CSS-formatted string
+	const percent = (score) => Math.max(0, Math.min(100, place(score))) + "%";
+
+	const bands = Object.keys(verdictColors);
+	const colors = Object.values(verdictColors);
+
+	// project is inconclusive -> the first segment of the bar is gray instead
+	if (!human && band === "Inconclusive") colors[0] = colors[1];
+
+	const stops = [colors[0] + " 0%"];
+	for (const [index, boundary] of boundaries.slice(1).entries()) {
+		stops.push(colors[index] + " " + percent(boundary - 24));
+		stops.push(colors[index + 1] + " " + percent(boundary + 24));
+	}
+	stops.push(colors.at(-1) + " 100%");
+	const gray = verdictColors.Inconclusive;
+
+	// project is inconclusive despite a score in the suspicious range
+	// -> paint the whole meter gray so it doesn't look more alarming than the verdict
+	const heldInconclusive = band === "Inconclusive" && value >= boundaries[2];
+	acsMeter.style.setProperty(
+		"--meter-gradient",
+		heldInconclusive
+			? gray
+			: "linear-gradient(to right, " + stops.join(", ") + ")",
+	);
+
 	acsMeter.setAttribute("aria-valuemin", min);
 	acsMeter.setAttribute("aria-valuemax", max);
-	acsMeter.setAttribute("aria-valuenow", clamped);
 
-	if (clamped < 0) {
-		const negWidth = (Math.abs(clamped) / Math.abs(min)) * 100;
-		negFill.style.width = `${negWidth}%`;
-		negFill.style.backgroundColor = color;
-		posFill.style.width = "0%";
-	} else {
-		const posWidth = (clamped / max) * 100;
-		posFill.style.width = `${posWidth}%`;
-		posFill.style.backgroundColor = color;
-		negFill.style.width = "0%";
+	ticks.classList.toggle("legacy", max - min > 1200);
+	const thresholdTicks = boundaries.map((boundary, index) => {
+		const tick = document.createElement("span");
+		tick.className = "meter-tick";
+		tick.style.setProperty("--at", percent(boundary));
+		tick.style.setProperty("--threshold-color", colors[index]);
+		tick.textContent = bands[index];
+		return tick;
+	});
+	ticks.replaceChildren(...thresholdTicks);
+
+	// prefer the title from the API, otherwise the uploaded file's name
+	const projectTitle = [result.project_title, uploadTitle].find(
+		(name) => typeof name === "string" && name.trim(),
+	);
+	if (projectTitle)
+		title.textContent = "Results (" + projectTitle.trim() + "):";
+
+	function draw(score) {
+		acsMeter.style.setProperty("--position", percent(score));
+		acsMeter.setAttribute("aria-valuenow", Math.round(score));
+		scoreFraction.textContent = Math.round(score) + " ACS";
 	}
+
+	// stores the render's version so we can abort if the user starts a new scan mid-animation
+	const version = meterVersion;
+
+	function finish() {
+		draw(value);
+		verdict.textContent = band.charAt(0).toLowerCase() + band.slice(1);
+		verdict.style.setProperty("--verdict-col", verdictColors[band] || gray);
+		const level = result.confidence || "N/A";
+		confidence.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+		verdictRow.hidden = confidenceRow.hidden = false;
+	}
+
+	draw(min);
+	results.classList.remove("hidden");
+
+	meterObserver = new IntersectionObserver(
+		(entries, observer) => {
+			if (
+				version !== meterVersion ||
+				!entries.some((entry) => entry.isIntersecting)
+			)
+				return;
+			observer.disconnect();
+			meterObserver = null;
+			let start;
+			let nextThreshold = 1;
+			const step = (now) => {
+				if (version !== meterVersion) return;
+				if (reducedMotion.matches) {
+					finish();
+					return;
+				}
+
+				start ??= now;
+				const elapsed = Math.min(1, (now - start) / METER_DURATION);
+				const score =
+					min +
+					((value - min) * (1 - Math.cos(Math.PI * elapsed))) / 2; // cosine easing
+
+				while (
+					nextThreshold < boundaries.length &&
+					score >= boundaries[nextThreshold]
+				) {
+					// highlight each threshold as the needle passes it
+					thresholdTicks[nextThreshold].classList.add("is-crossing");
+					nextThreshold++;
+				}
+
+				if (elapsed === 1) {
+					finish();
+					return;
+				}
+
+				draw(score);
+				meterFrame = requestAnimationFrame(step);
+			};
+
+			meterFrame = requestAnimationFrame(step);
+		},
+		{ threshold: 0.25 }, // wait until the meter is at least 25% visible before animating
+	);
+	meterObserver.observe(acsMeter);
 }
 
-function outputResults(result) {
-	const minACS = -100;
-	const maxACS = result["max_units"];
-	const value = result["units"];
-	const band = result["band"];
-	const conf = result["confidence"];
-
-	const bandMap = {
-		"Likely AI-generated": "red",
-		Suspicious: "#ffcc00",
-		Inconclusive: "gray",
-		"Likely human": "green",
-	};
-
-	setMeter(minACS, maxACS, value, bandMap[band]);
-	scoreFraction.textContent = `${value} ACS`;
-
-	verdict.textContent = band[0].toLowerCase() + band.slice(1);
-	verdict.style.setProperty("--verdict-col", bandMap[band]);
-
-	confidence.textContent = conf;
-}
-
-async function scoreProject(payload) {
+async function scoreProject(payload, uploadTitle) {
 	const body = JSON.stringify({ ...payload, stream: true });
 	const bodySize = new TextEncoder().encode(body).byteLength;
 
@@ -164,7 +265,7 @@ async function scoreProject(payload) {
 	function completeResult(result) {
 		if (!result) throw new Error("API response did not contain a score.");
 
-		outputResults(result);
+		outputResults(result, uploadTitle);
 		setProgress(100);
 
 		output.textContent = "Done, see results below.";
@@ -330,8 +431,7 @@ function openFileDialog() {
 				output.textContent = "Scoring project...";
 				progress.scrollIntoView({ behavior: "smooth" });
 				const payload = await processSb3(file);
-				await scoreProject(payload);
-				results.classList.remove("hidden");
+				await scoreProject(payload, file.name.replace(/\.sb3$/i, ""));
 			} catch (error) {
 				showError(error);
 			} finally {
@@ -393,7 +493,7 @@ async function loadProject() {
 	try {
 		const project_id = getScratchProjectId(linkInput.value);
 		const searchParams = new URLSearchParams(window.location.search);
-		if (!searchParams.has("id") || searchParams.get('id') !== project_id) {
+		if (!searchParams.has("id") || searchParams.get("id") !== project_id) {
 			searchParams.set("id", project_id);
 			window.location.search = searchParams.toString();
 			return;
@@ -404,7 +504,6 @@ async function loadProject() {
 		output.textContent = "Scoring project...";
 		await scoreProject({ project_id: project_id });
 		output.textContent = "Done, see results below.";
-		results.classList.remove("hidden");
 	} catch (error) {
 		showError(error);
 	} finally {

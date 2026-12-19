@@ -5,14 +5,8 @@
 }
 
 :root {
-    --meter-bg: #e2e8f0;
-    --upload-bg: #e49308;
-    --link-bg: #07946c;
-}
-
-:root[data-theme="dark"] {
-    --meter-bg: #28292a;
-    --upload-bg: #e4a300;
+    --meter-bg: color-mix(in oklab, #e2e8f0, #28292a var(--theme-mix));
+    --upload-bg: color-mix(in oklab, #e49308, #e4a300 var(--theme-mix));
     --link-bg: #07946c;
 }
 
@@ -58,11 +52,7 @@
 }
 
 #project-link::placeholder {
-    color: #0003;
-}
-
-:root[data-theme="dark"] #project-link::placeholder {
-    color: #fff3;
+    color: color-mix(in oklab, var(--text) 20%, transparent);
 }
 
 #project-load {
@@ -79,10 +69,6 @@
 
     font-weight: 700;
     cursor: pointer;
-
-    transition:
-        color 200ms ease-out,
-        background-color 200ms ease-out;
 }
 
 #project-upload {
@@ -186,6 +172,11 @@
     white-space: nowrap;
 }
 
+#score-fraction {
+    width: 80px;
+    text-align: left;
+}
+
 main {
     width: min(1100px, calc(100% - 32px));
     margin-inline: auto;
@@ -212,60 +203,136 @@ main > .row-align > .column-align:first-child {
     width: 100%;
     padding: 16px;
     display: flex;
+    align-items: start;
+}
+
+#results.hidden {
+    display: none;
+}
+
+#result-verdict,
+#result-confidence {
+    text-align: center;
 }
 
 #verdict {
     --verdict-col: gray;
     color: var(--verdict-col);
+}
 
-    transition: color 200ms ease;
+.meter-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 500px;
+    min-width: 0;
 }
 
 .acs-meter {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    width: 100%;
-    max-width: 500px;
+    --position: 0%;
+    position: relative;
     height: 16px;
-    min-height: 16px;
     background-color: var(--meter-bg);
     border-radius: 999px;
     overflow: hidden;
 }
 
-.track {
-    height: 100%;
-    display: flex;
+.acs-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--meter-gradient, transparent);
+    clip-path: inset(0 min(calc(100% - 3px), calc(100% - var(--position))) 0 0);
 }
 
-.negative-track {
-    width: var(--zero-pos);
-    justify-content: flex-end;
-}
-
-.positive-track {
-    flex: 1;
-    justify-content: flex-start;
-}
-
-.zero-marker {
+.acs-marker {
+    position: absolute;
+    inset-block: 0;
+    left: clamp(1px, var(--position), calc(100% - 1px));
     width: 2px;
-    height: 100%;
-    background: var(--text);
-    z-index: 1;
+    translate: -50%;
+    background: #fff;
 }
 
-.fill {
-    height: 100%;
-    transition: width 200ms ease;
+#meter-ticks {
+    position: relative;
+    height: 39px;
+    font-size: 0.72rem;
+    line-height: 1.15;
 }
 
-.negative-fill {
-    background: green;
+.meter-tick {
+    position: absolute;
+    left: var(--at);
+    padding-top: 9px;
+    white-space: nowrap;
 }
-.positive-fill {
-    background: gray;
+
+.meter-tick::before {
+    position: absolute;
+    inset: 2px auto auto 0;
+    height: 5px;
+    width: 1px;
+    content: "";
+    background: currentColor;
+    opacity: 0.55;
+}
+
+.meter-tick.is-crossing {
+    animation: threshold-label 620ms ease-out;
+}
+
+.meter-tick.is-crossing::before {
+    transform-origin: top;
+    animation: threshold-mark 620ms ease-out;
+}
+
+@keyframes threshold-label {
+    24% {
+        color: color-mix(in oklab, var(--threshold-color) 70%, var(--text));
+        text-shadow: 0 0 7px var(--threshold-color);
+    }
+}
+
+@keyframes threshold-mark {
+    24% {
+        opacity: 1;
+        background: var(--threshold-color);
+        box-shadow: 0 0 8px 2px var(--threshold-color);
+        transform: scaleY(1.4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meter-tick.is-crossing,
+    .meter-tick.is-crossing::before {
+        animation: none;
+    }
+}
+
+.meter-tick:nth-child(even) {
+    padding-top: 24px;
+}
+
+#meter-ticks.legacy {
+    height: 68px;
+}
+
+#meter-ticks.legacy .meter-tick:nth-child(3) {
+    padding-top: 39px;
+}
+
+#meter-ticks.legacy .meter-tick:nth-child(4) {
+    padding-top: 54px;
+}
+
+@media (max-width: 530px) {
+    #results {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    #score-fraction {
+        margin-left: auto;
+    }
 }
 
 .pop {
