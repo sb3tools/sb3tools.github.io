@@ -153,6 +153,7 @@ h1 {
 }
 
 .bg-art {
+    position: absolute;
     pointer-events: none;
 }
 .bg-art svg {
