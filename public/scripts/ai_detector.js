@@ -446,7 +446,7 @@ function openFileDialog() {
 
 function getScratchProjectId(value) {
 	const input = value.trim();
-	if (/^\d+$/.test(input)) return input;
+	if (/^[\da-f]+(?:-[\da-f]+)*$/i.test(input)) return input;
 
 	// bunch of validation checks
 	let url;
