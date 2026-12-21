@@ -121,7 +121,6 @@ async function animateBackground() {
 		stroke: "url(#block-ring-color)",
 		"stroke-opacity": 0.65,
 		"stroke-width": 1.8,
-		style: "filter: drop-shadow(0 0 1.7px #ff482e85)",
 	});
 	for (let radius = 45; radius <= 1000; radius += 25) {
 		ringLines.append(
