@@ -26,6 +26,12 @@ const title = document.querySelector("#results-header");
 const ticks = document.querySelector("#meter-ticks");
 const verdictRow = document.querySelector("#result-verdict");
 const confidenceRow = document.querySelector("#result-confidence");
+const projectLinksHeader = document.querySelector("#project-links-header");
+const scratchLinkButton = document.querySelector(".scratch-link");
+const scratchLink = scratchLinkButton.querySelector("a");
+const turbowarpLinkButton = document.querySelector(".turbowarp-link");
+const turbowarpLink = turbowarpLinkButton.querySelector("a");
+const noProjectLink = document.querySelector("#no-project-link");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const METER_DURATION = 1650;
 
@@ -85,12 +91,37 @@ function showError(error) {
 	output.textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
 }
 
+function resetProjectLinks() {
+	projectLinksHeader.hidden = true;
+	scratchLinkButton.hidden = true;
+	turbowarpLinkButton.hidden = true;
+	noProjectLink.hidden = true;
+}
+
+function showProjectLinks(projectId) {
+	if (!projectId) {
+		noProjectLink.hidden = false;
+		return;
+	}
+
+	const encodedProjectId = encodeURIComponent(projectId);
+	const isPlaceholder = projectId.includes("-");
+	scratchLink.href = `https://scratch.mit.edu/projects/${encodedProjectId}/`;
+	turbowarpLink.href = isPlaceholder
+		? `https://share.turbowarp.org/projects/${encodedProjectId}`
+		: `https://turbowarp.org/${encodedProjectId}`;
+	projectLinksHeader.hidden = false;
+	scratchLinkButton.hidden = isPlaceholder;
+	turbowarpLinkButton.hidden = false;
+}
+
 function resetResults() {
 	meterVersion++; // invalidates callbacks from older animations
 	meterObserver?.disconnect();
 	meterObserver = null;
 	cancelAnimationFrame(meterFrame);
 
+	resetProjectLinks();
 	results.classList.add("hidden");
 	acsMeter.style.setProperty("--position", "0%");
 	title.textContent = "Results";
@@ -432,6 +463,7 @@ function openFileDialog() {
 				progress.scrollIntoView({ behavior: "smooth" });
 				const payload = await processSb3(file);
 				await scoreProject(payload, file.name.replace(/\.sb3$/i, ""));
+				showProjectLinks();
 			} catch (error) {
 				showError(error);
 			} finally {
@@ -503,6 +535,7 @@ async function loadProject() {
 		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
 		await scoreProject({ project_id: project_id });
+		showProjectLinks(project_id);
 		output.textContent = "Done, see results below.";
 	} catch (error) {
 		showError(error);

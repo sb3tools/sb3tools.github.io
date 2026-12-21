@@ -143,8 +143,14 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
 
             <div class="row-align flex-center hidden" id="results">
                 <div class="meter-wrap">
-                    <div class="acs-meter" role="meter" aria-label="Score"
-                         aria-valuenow="0" aria-valuemin="-100" aria-valuemax="1980">
+                    <div
+                        class="acs-meter"
+                        role="meter"
+                        aria-label="Score"
+                        aria-valuenow="0"
+                        aria-valuemin="-100"
+                        aria-valuemax="1980"
+                    >
                         <div class="acs-fill"></div>
                         <div class="acs-marker"></div>
                     </div>
@@ -154,8 +160,12 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
                 <h4 id="score-fraction">0 / 0 ACS</h4>
             </div>
 
-            <h2 id="result-verdict" hidden>This project is <span id="verdict"></span></h2>
-            <h3 id="result-confidence" hidden>Confidence: <span id="confidence"></span></h3>
+            <h2 id="result-verdict" hidden>
+                This project is <span id="verdict"></span>
+            </h2>
+            <h3 id="result-confidence" hidden>
+                Confidence: <span id="confidence"></span>
+            </h3>
 
             <div
                 id="how-to-read-results"
@@ -176,6 +186,32 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
                     Most scoring details are not shown here to prevent agents
                     from hillclimbing the ACS.
                 </p>
+            </div>
+
+            <div class="row-align flex-center">
+                <h4 id="project-links-header" hidden>Project links:</h4>
+                <button type="button" class="link-btn scratch-link" hidden>
+                    <a href="#">
+                        <img
+                            src="../assets/scratch_logo.svg"
+                            height="30"
+                            alt="Scratch"
+                        />
+                    </a>
+                </button>
+                <button type="button" class="link-btn turbowarp-link" hidden>
+                    <a href="#">
+                        <img
+                            src="../assets/turbowarp_logo.svg"
+                            height="30"
+                            alt="Turbowarp"
+                        />
+                    </a>
+                </button>
+                <h4 id="no-project-link" hidden>
+                    There is no Scratch/Turbowarp link for this project, as it
+                    is a local upload.
+                </h4>
             </div>
         </main>
 

@@ -36,6 +36,9 @@ html.theme-ready {
     --block-yellow: #f5b187;
     --block-orange: #f78944;
     --block-orange-dark: #dd702b;
+
+    --scratch-bg: #f9a83a;
+    --turbowarp-bg: #ff4c4c;
 }
 
 :root[data-theme="dark"] {
@@ -94,6 +97,10 @@ summary {
 footer {
     margin-top: 64px;
     opacity: 0.5;
+}
+
+.hidden {
+    display: none;
 }
 
 .flex-center {
