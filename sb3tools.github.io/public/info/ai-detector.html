@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="nosnippet, noindex, noarchive" />
+
+        <script src="../scripts/theme.js"></script>
+        <!-- styles -->
+        <link href="../styles/style.css" rel="stylesheet" />
+        <link rel="stylesheet" href="../styles/info.css" />
+        <link href="../assets/SB3Tools.svg" rel="icon" />
+
+        <!-- fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Hedvig+Letters+Serif:opsz@12..24&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- fontawesome -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+
+        <title>SB3Tools - AI Detector Info</title>
+    </head>
+    <body>
+        <nav class="row-align">
+            <a href="../index.html" class="no-hover site-logo"
+                ><img src="../assets/SB3Tools_wide.svg" alt="Logo" height="40"
+            /></a>
+            <div class="row-align flex-center menu">
+                <div class="dropdown">
+                    <a href="#">Tools</a>
+                    <div class="dropdown-menu">
+                        <a href="../tools/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">Info</a>
+                    <div class="dropdown-menu">
+                        <a href="../info/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <a href="../contributors.html">Contributors</a>
+            </div>
+        </nav>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.js"
+            integrity="sha512-k/tS1RLGBYK9+TGP79lY6eduzdZxq+cPNknIrfy0LGDmJpHxKuv8ynCI6mS3rxPEcc9bto3oxlmd6cR4s2jw+g=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        ></script>
+
+        <header>
+            <h1>AI Detector - Information</h1>
+        </header>
+
+        <main>
+            <details>
+                <summary>Project uploads</summary>
+                <details>
+                    <summary>Where will my uploaded projects go?</summary>
+                    <p>
+                        Local project uploads are sent to the API for detection
+                        only.
+                    </p>
+                </details>
+                <details>
+                    <summary>
+                        What is the upload limit for local project uploads?
+                    </summary>
+                    <p>
+                        There is a 4 MiB upload limit for local uploads to stay
+                        below Vercel's body size limit.
+                    </p>
+                </details>
+                <details>
+                    <summary>
+                        What should I do if my project exceeds the upload limit?
+                    </summary>
+                    <p>You can either:</p>
+                    <ul>
+                        <li>
+                            Upload and share your project on
+                            <a href="http://scratch.mit.edu">Scratch</a>
+                        </li>
+                        <li>
+                            Upload your project to
+                            <a href="http://share.turbowarp.org">Placeholder</a>
+                        </li>
+                    </ul>
+                    <p>then copy the project link to the AI Detector.</p>
+                </details>
+            </details>
+            <details>
+                <summary>Verdict and confidence</summary>
+                <p>
+                    The detector evaluates patterns in a project's code and assets.
+                    It can return Inconclusive when the evidence is limited or conflicting.
+                </p>
+                <p>
+                    The confidence band reflects how much support the detector has for its assessment.
+                    Review the verdict alongside the project's development history.
+                </p>
+            </details>
+        </main>
+
+        <button class="theme" type="button">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <footer class="column-align flex-center text-center">
+            <p>Made by the SB3Tools team</p>
+        </footer>
+
+    </body>
+</html>

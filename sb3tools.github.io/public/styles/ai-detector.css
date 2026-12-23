@@ -1,0 +1,317 @@
+@property --reveal-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+:root {
+    --upload-bg: color-mix(in oklab, #e49308, #e4a300 var(--theme-mix));
+    --link-bg: #07946c;
+}
+
+.hidden {
+    display: none;
+}
+
+#project-load-container {
+    padding: 32px;
+    margin: 32px auto;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    gap: 32px;
+
+    background-color: var(--container);
+    color: var(--bg);
+    font-weight: 700;
+
+    border-radius: 8px;
+    outline: 4px dashed var(--container);
+
+    position: relative;
+    z-index: 1;
+}
+
+#project-link {
+    padding: 8px;
+
+    outline: none;
+    border: none;
+    border-radius: 4px;
+
+    background-color: var(--container-light);
+    color: var(--text);
+    caret-color: var(--text);
+
+    font-weight: 700;
+}
+
+#project-link-container {
+    position: relative;
+    isolation: isolate;
+}
+
+#project-link::placeholder {
+    color: color-mix(in oklab, var(--text) 20%, transparent);
+}
+
+#project-load {
+    padding: 8px;
+
+    outline: none;
+    border: none;
+    border-radius: 4px;
+    position: relative;
+    isolation: isolate;
+
+    background-color: var(--bg);
+    color: var(--container);
+
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#project-upload {
+    padding: 32px;
+    cursor: pointer;
+
+    background-color: var(--bg);
+    color: var(--container);
+    font-weight: 700;
+
+    border: none;
+    border-radius: 4px;
+
+    position: relative;
+    isolation: isolate;
+}
+
+#project-upload::after,
+#project-load::after,
+#project-link-container::after {
+    content: "";
+
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+
+    border-radius: 6px;
+
+    --reveal-angle: 0deg;
+
+    transition: --reveal-angle 450ms ease-out;
+}
+
+#project-upload::after,
+#project-load::after {
+    border: 2px solid var(--container-dark);
+
+    -webkit-mask: conic-gradient(
+        from 0deg,
+        var(--container-dark) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+    mask: conic-gradient(
+        from 0deg,
+        var(--container-dark) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+}
+
+#project-link-container:focus-within::after {
+    border: 2px solid var(--bg);
+
+    -webkit-mask: conic-gradient(
+        from 0deg,
+        var(--bg) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+    mask: conic-gradient(
+        from 0deg,
+        var(--bg) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+}
+
+#project-upload:hover,
+#project-load:hover {
+    background-color: var(--container-light);
+    color: var(--text);
+}
+
+#project-upload:hover::after,
+#project-load:hover::after,
+#project-link-container:focus-within::after {
+    --reveal-angle: 360deg;
+}
+
+#score-result {
+    text-align: center;
+}
+
+#how-to-read-results {
+    width: min(760px, calc(100% - 32px));
+    margin: 48px auto 0;
+    padding: 24px;
+    background-color: var(--container-light);
+    color: var(--text);
+    border-radius: 8px;
+}
+
+#how-to-read-results h2 {
+    margin-bottom: 30px;
+}
+
+#how-to-read-results p + p {
+    margin-top: 12px;
+}
+
+main {
+    width: min(1100px, calc(100% - 32px));
+    margin-inline: auto;
+}
+
+#processing-progress {
+    display: block;
+    width: 100%;
+    height: 30px;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+#processing-progress[hidden] {
+    display: none;
+}
+
+main > .row-align > .column-align:first-child {
+    align-items: center;
+}
+
+#result-verdict,
+#result-confidence {
+    text-align: center;
+}
+
+#verdict {
+    --verdict-col: gray;
+    color: var(--verdict-col);
+}
+
+.pop {
+    font-weight: bold;
+}
+
+.pop:nth-child(1) {
+    color: var(--upload-bg);
+}
+
+.pop:nth-child(2) {
+    color: var(--link-bg);
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a, .link-btn a) {
+    text-decoration: none;
+    color: var(--link-hover);
+    position: relative;
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a, .link-btn a)::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--link-hover);
+
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 200ms ease-out;
+}
+
+a:not(.dropdown-menu a, .site-logo, .no-hover, nav a, .link-btn a):hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
+}
+
+.link-btn {
+    position: relative;
+    border-radius: 4px;
+    border: none;
+    width: 50px;
+    height: 50px;
+}
+
+.link-btn a {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.link-btn::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: -2px;
+    z-index: -1;
+    background-color: transparent;
+    border: 2px solid var(--text);
+    border-radius: 6px;
+
+    --reveal-angle: 0deg;
+    -webkit-mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+    mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+
+    pointer-events: none;
+    transition: --reveal-angle 450ms ease-out;
+}
+
+.link-btn:hover::after {
+    --reveal-angle: 360deg;
+}
+
+.scratch-link {
+    background-color: var(--scratch-bg);
+}
+
+.turbowarp-link {
+    background-color: var(--turbowarp-bg);
+}
+
+@media (max-width: 960px) {
+    #project-load-container {
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    #project-load-container .row-align {
+        flex-direction: row;
+    }
+
+    #project-link-container {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #project-link {
+        width: 100%;
+    }
+
+    main > .row-align {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+}

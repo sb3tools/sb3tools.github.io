@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="nosnippet, noindex, noarchive" />
+
+        <script src="scripts/theme.js"></script>
+        <!-- styles -->
+        <link href="styles/style.css" rel="stylesheet" />
+        <link rel="stylesheet" href="styles/ai-detector.css" />
+        <link href="assets/SB3Tools.svg" rel="icon" />
+
+        <!-- fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Hedvig+Letters+Serif:opsz@12..24&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- fontawesome -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+
+        <title>SB3Tools - 404</title>
+        <script>
+            const segments = window.location.pathname
+                .split("/")
+                .filter(Boolean);
+
+            if (segments[0] === "ai-detector") {
+                let projectId =
+                    segments.length > 1
+                        ? segments.slice(1).join("/")
+                        : new URLSearchParams(window.location.search).get("id");
+
+                if (segments.length > 1) {
+                    try {
+                        projectId = decodeURIComponent(projectId);
+                    } catch {
+                        projectId = null;
+                    }
+                }
+
+                if (projectId) {
+                    window.location.replace(
+                        `/ai-detector.html?id=${encodeURIComponent(projectId)}`,
+                    );
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <nav class="row-align">
+            <a href="index.html" class="no-hover site-logo"
+                ><img src="assets/SB3Tools_wide.svg" alt="Logo" height="40"
+            /></a>
+            <div class="row-align flex-center menu">
+                <div class="dropdown">
+                    <a href="#">Tools</a>
+                    <div class="dropdown-menu">
+                        <a href="tools/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">Info</a>
+                    <div class="dropdown-menu">
+                        <a href="info/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <a href="contributors.html">Contributors</a>
+            </div>
+        </nav>
+
+        <main class="column-align flex-center">
+            <img src="assets/404.svg" alt="404" height="200" />
+            <h1>Page not found</h1>
+        </main>
+
+        <footer class="column-align flex-center text-center">
+            <p>Made by the SB3Tools team</p>
+        </footer>
+
+        <button class="theme" type="button">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
+    </body>
+</html>

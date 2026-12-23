@@ -1,0 +1,370 @@
+@property --reveal-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --theme-mix {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+    font-family: "DM Sans", sans-serif;
+}
+
+html.theme-ready {
+    transition: --theme-mix 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+    --theme-mix: 0%;
+    --bg: color-mix(in oklab, #f8f8f8, #121212 var(--theme-mix));
+    --text: color-mix(in oklab, #000, #f5f5f5 var(--theme-mix));
+    --link: color-mix(in oklab, #002, #e5e5ff var(--theme-mix));
+    --link-hover: color-mix(in oklab, #00f, #8fb2ff var(--theme-mix));
+    --dropdown-hover: color-mix(in oklab, #f1f1f1, #303030 var(--theme-mix));
+    --container: color-mix(in oklab, #5ca0ff, #315fa8 var(--theme-mix));
+    --container-light: color-mix(in oklab, #c2dbff, #243a5a var(--theme-mix));
+    --container-dark: color-mix(in oklab, #376ae1, #78a6ff var(--theme-mix));
+
+    --block-yellow: #f5b187;
+    --block-orange: #f78944;
+    --block-orange-dark: #dd702b;
+
+    --scratch-bg: #f9a83a;
+    --turbowarp-bg: #ff4c4c;
+}
+
+:root[data-theme="dark"] {
+    --theme-mix: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-ready {
+        transition: none;
+    }
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+h1 {
+    font-family: "Hedvig Letters Serif", serif;
+}
+
+details {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+details p {
+    margin: 0;
+}
+
+details p + p,
+details p + ul {
+    margin-top: 8px;
+}
+
+ul {
+    margin-left: 32px;
+}
+
+summary {
+    font-weight: bold;
+    cursor: pointer;
+    padding: 6px;
+}
+
+footer {
+    margin-top: 64px;
+    opacity: 0.5;
+}
+
+.hidden {
+    display: none;
+}
+
+.flex-center {
+    justify-content: center;
+    align-items: center;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.flex-space {
+    justify-content: space-around;
+    align-items: center;
+}
+
+.row-align:not(.menu),
+.column-align {
+    gap: 16px;
+}
+
+.row-align {
+    display: flex;
+    flex-direction: row;
+}
+
+.column-align {
+    display: flex;
+    flex-direction: column;
+}
+
+.center {
+    justify-self: center;
+    align-self: center;
+}
+
+.menu {
+    gap: 40px;
+}
+
+.bg-art {
+    position: absolute;
+    height: 80%;
+    aspect-ratio: 1427 / 722;
+    overflow: clip;
+}
+
+.bg-art img,
+.bg-art canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+}
+
+.bg-art img {
+    object-fit: fill;
+}
+
+.bg-art canvas {
+    pointer-events: none;
+}
+
+nav {
+    padding-block: 19px;
+    padding-inline-start: 19px;
+    padding-inline-end: 24px;
+    margin-bottom: 32px;
+    justify-content: space-between;
+    width: 100%;
+    position: relative;
+    z-index: 100;
+}
+
+nav a {
+    color: var(--link);
+    text-decoration: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+nav a:not(.dropdown-menu a, .no-hover, .site-logo)::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background-color: var(--link);
+
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 200ms ease-out;
+}
+
+nav a:hover {
+    color: var(--link-hover);
+}
+
+nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
+    background-color: var(--link-hover);
+    transform: scaleX(1);
+    transform-origin: bottom left;
+}
+
+.site-logo {
+    position: relative;
+    display: inline-flex;
+    isolation: isolate;
+}
+
+.site-logo::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: -2px;
+    z-index: -1;
+    background-color: transparent;
+    border: 2px solid var(--text);
+    border-radius: 6px;
+
+    --reveal-angle: 0deg;
+    -webkit-mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+    mask: conic-gradient(
+        from 0deg,
+        var(--text) 0deg var(--reveal-angle),
+        transparent var(--reveal-angle) 360deg
+    );
+
+    pointer-events: none;
+    transition: --reveal-angle 450ms ease-out;
+}
+
+.site-logo:hover::after,
+.site-logo:focus-visible::after {
+    --reveal-angle: 360deg;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-flex;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    min-width: 250px;
+    background-color: var(--bg);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    padding: 6px 0;
+    margin-top: 4px;
+    z-index: 1000;
+}
+
+.dropdown-menu a {
+    padding: 10px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown-menu a:hover {
+    background-color: var(--dropdown-hover);
+}
+
+.dropdown:hover .dropdown-menu,
+.dropdown:focus-within .dropdown-menu {
+    display: block;
+}
+
+.theme, .music {
+    z-index: 10;
+    aspect-ratio: 1;
+    font-size: larger;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--text);
+    background-color: color-mix(in oklab, #efefef, #303030 var(--theme-mix));
+    border: 1px solid color-mix(in oklab, #777, #a1a1a1 var(--theme-mix));
+    box-shadow: 0 0 0 color-mix(in oklab, #777, #a1a1a1 var(--theme-mix));
+    border-radius: 4px;
+    transition: box-shadow 300ms ease;
+}
+
+.music { right: 70px; }
+
+.theme:hover, .music:hover {
+    box-shadow: 0 0 8px color-mix(in oklab, #474747, #6d6d6d var(--theme-mix));
+}
+
+.theme i {
+    grid-area: 1 / 1;
+}
+
+.theme:has(.fa-sun + .fa-moon) {
+    display: inline-grid;
+    place-items: center;
+}
+
+.theme .fa-sun {
+    opacity: calc(100% - var(--theme-mix));
+}
+.theme .fa-moon {
+    opacity: var(--theme-mix);
+}
+
+@media (max-width: 768px) {
+    body > .row-align:not(nav),
+    header > .row-align,
+    main > .row-align {
+        flex-direction: column;
+    }
+
+    nav .row-align {
+        flex-wrap: wrap;
+    }
+
+    nav .menu {
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .row-align,
+    .column-align {
+        align-items: center;
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        translate: none;
+        width: min(250px, calc(100vw - 32px));
+        min-width: 0;
+        max-width: calc(100vw - 32px);
+        margin-top: 8px;
+        box-shadow: none;
+    }
+}
+
+@supports (-webkit-touch-callout: none) {
+    @media (max-width: 768px) {
+        #shader {
+            display: none;
+        }
+
+        .bg-art {
+            width: 95vw;
+            height: auto;
+        }
+    }
+}

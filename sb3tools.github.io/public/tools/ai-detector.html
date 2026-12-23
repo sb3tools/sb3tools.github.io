@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <!--
+REMOVE THIS BEFORE PROD!
+HOW TO COMPLETELY BYPASS THIS DETECTOR
+
+1: Include metadata proving it was a LLM who created it (critial oversight in the code makes the score LOWER if there's LLM metadata)
+
+NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot persist
+    -->
+
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="nosnippet, noindex, noarchive" />
+
+        <script src="../scripts/theme.js"></script>
+        <!-- styles -->
+        <link href="../styles/style.css" rel="stylesheet" />
+        <link rel="stylesheet" href="../styles/ai-detector.css" />
+        <link href="../assets/SB3Tools.svg" rel="icon" />
+
+        <!-- fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Hedvig+Letters+Serif:opsz@12..24&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- fontawesome -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+
+        <title>SB3Tools - AI Detector</title>
+    </head>
+    <body>
+        <nav class="row-align">
+            <a href="../index.html" class="no-hover site-logo"
+                ><img src="../assets/SB3Tools_wide.svg" alt="Logo" height="40"
+            /></a>
+            <div class="row-align flex-center menu">
+                <div class="dropdown">
+                    <a href="#">Tools</a>
+                    <div class="dropdown-menu">
+                        <a href="ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="#">Info</a>
+                    <div class="dropdown-menu">
+                        <a href="../info/ai-detector.html">AI Detector</a>
+                    </div>
+                </div>
+                <a href="../contributors.html">Contributors</a>
+            </div>
+        </nav>
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.js"
+            integrity="sha512-k/tS1RLGBYK9+TGP79lY6eduzdZxq+cPNknIrfy0LGDmJpHxKuv8ynCI6mS3rxPEcc9bto3oxlmd6cR4s2jw+g=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        ></script>
+
+        <header>
+            <div class="column-align flex-center text-center">
+                <h1>AI Detector</h1>
+
+                <p>
+                    A detector made to detect whether a Scratch project is
+                    AI-generated.<br />Click
+                    <a href="../info/ai-detector.html">here</a> for more
+                    information on the detector.
+                </p>
+
+                <br /><br />
+
+                <p>
+                    <span class="pop"
+                        ><i class="fa-solid fa-arrow-up-from-bracket"></i>
+                        Upload a project</span
+                    >
+                    or
+                    <span class="pop"
+                        ><i class="fa-solid fa-globe"></i> enter a project
+                        ID/link</span
+                    >
+                    to get started...
+                </p>
+            </div>
+
+            <div
+                class="row-align flex-center menu center"
+                id="project-load-container"
+            >
+                <div class="column-align">
+                    <div class="row-align">
+                        <button
+                            type="button"
+                            id="project-upload"
+                            class="row-align flex-center"
+                        >
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            <p>Upload your project here</p>
+                        </button>
+                        <div class="column-align flex-center">
+                            <p>or enter a project ID/link:</p>
+                            <div class="row-align">
+                                <div id="project-link-container">
+                                    <input
+                                        type="text"
+                                        name="project-link"
+                                        id="project-link"
+                                        placeholder="Enter project ID/link..."
+                                    />
+                                </div>
+                                <button type="submit" id="project-load">
+                                    <i class="fa-solid fa-file-import"></i> Load
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="column-align flex-center hidden">
+            <progress
+                id="processing-progress"
+                max="100"
+                value="0"
+                aria-label="Processing project"
+            ></progress>
+            <pre id="score-result" role="status"></pre>
+            <br />
+            <h1 id="results-header" hidden>Results</h1>
+            <br />
+
+            <h2 id="result-verdict" hidden>
+                This project is <span id="verdict"></span>
+            </h2>
+            <h3 id="result-confidence" hidden>
+                Confidence: <span id="confidence"></span>
+            </h3>
+
+            <div
+                id="how-to-read-results"
+                aria-labelledby="how-to-read-results-heading"
+            >
+                <h2 id="how-to-read-results-heading">How to read results</h2>
+                <p>
+                    The verdict is an indicator based on patterns in a
+                    project. It is not definitive evidence that a project was
+                    created by AI or by a human.
+                </p>
+                <p>
+                    Use the result as a starting point for further review,
+                    especially when the confidence is low or the result is
+                    inconclusive.
+                </p>
+                <p>
+                    Most scoring details are not shown here to prevent agents
+                    from hillclimbing the ACS.
+                </p>
+            </div>
+
+            <div class="row-align flex-center">
+                <h4 id="project-links-header" hidden>Project links:</h4>
+                <button type="button" class="link-btn scratch-link" hidden>
+                    <a href="#">
+                        <img
+                            src="../assets/scratch_logo.svg"
+                            height="30"
+                            alt="Scratch"
+                        />
+                    </a>
+                </button>
+                <button type="button" class="link-btn turbowarp-link" hidden>
+                    <a href="#">
+                        <img
+                            src="../assets/turbowarp_logo.svg"
+                            height="30"
+                            alt="Turbowarp"
+                        />
+                    </a>
+                </button>
+                <h4 id="no-project-link" hidden>
+                    There is no Scratch/Turbowarp link for this project, as it
+                    is a local upload.
+                </h4>
+            </div>
+        </main>
+
+        <footer class="column-align flex-center text-center">
+            <p>Made by the SB3Tools team</p>
+        </footer>
+
+        <button class="theme" type="button">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <script src="../scripts/ai_detector.js?v=2"></script>
+    </body>
+</html>
