@@ -283,7 +283,8 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     display: block;
 }
 
-.theme {
+.theme, .music {
+    z-index: 10;
     aspect-ratio: 1;
     font-size: larger;
     position: fixed;
@@ -299,7 +300,9 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
     transition: box-shadow 300ms ease;
 }
 
-.theme:hover {
+.music { right: 70px; }
+
+.theme:hover, .music:hover {
     box-shadow: 0 0 8px color-mix(in oklab, #474747, #6d6d6d var(--theme-mix));
 }
 

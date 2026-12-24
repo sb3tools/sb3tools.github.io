@@ -12,6 +12,8 @@
         () => {
             const button = document.querySelector(".theme");
             if (!button) return;
+            import("./music.js");
+            import("./navigation.js");
 
             button.replaceChildren(
                 ...["sun", "moon"].map((name) => {

@@ -135,30 +135,10 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
                 value="0"
                 aria-label="Processing project"
             ></progress>
-            <pre id="score-result"></pre>
-
+            <pre id="score-result" role="status"></pre>
             <br />
-            <h1 id="results-header">Results</h1>
+            <h1 id="results-header" hidden>Results</h1>
             <br />
-
-            <div class="row-align flex-center hidden" id="results">
-                <div class="meter-wrap">
-                    <div
-                        class="acs-meter"
-                        role="meter"
-                        aria-label="Score"
-                        aria-valuenow="0"
-                        aria-valuemin="-100"
-                        aria-valuemax="1980"
-                    >
-                        <div class="acs-fill"></div>
-                        <div class="acs-marker"></div>
-                    </div>
-                    <div id="meter-ticks"></div>
-                </div>
-
-                <h4 id="score-fraction">0 / 0 ACS</h4>
-            </div>
 
             <h2 id="result-verdict" hidden>
                 This project is <span id="verdict"></span>
@@ -173,9 +153,9 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             >
                 <h2 id="how-to-read-results-heading">How to read results</h2>
                 <p>
-                    The score and verdict are indicators based on patterns in a
-                    project. They are not definitive evidence that a project was
-                    created by AI or by a human.
+                    The verdict is an indicator based on patterns in a project.
+                    It is not definitive evidence that a project was created by
+                    AI or by a human.
                 </p>
                 <p>
                     Use the result as a starting point for further review,
@@ -223,6 +203,6 @@ NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot pe
             <i class="fa-solid fa-moon"></i>
         </button>
 
-        <script src="../scripts/ai_detector.js"></script>
+        <script src="../scripts/ai_detector.js?v=2"></script>
     </body>
 </html>

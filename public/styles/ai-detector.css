@@ -5,7 +5,6 @@
 }
 
 :root {
-    --meter-bg: color-mix(in oklab, #e2e8f0, #28292a var(--theme-mix));
     --upload-bg: color-mix(in oklab, #e49308, #e4a300 var(--theme-mix));
     --link-bg: #07946c;
 }
@@ -166,17 +165,6 @@
     margin-top: 12px;
 }
 
-#score-fraction,
-#results-table th:nth-child(2),
-#results-table td:nth-child(2) {
-    white-space: nowrap;
-}
-
-#score-fraction {
-    width: 80px;
-    text-align: left;
-}
-
 main {
     width: min(1100px, calc(100% - 32px));
     margin-inline: auto;
@@ -199,17 +187,6 @@ main > .row-align > .column-align:first-child {
     align-items: center;
 }
 
-#results {
-    width: 100%;
-    padding: 16px;
-    display: flex;
-    align-items: start;
-}
-
-#results.hidden {
-    display: none;
-}
-
 #result-verdict,
 #result-confidence {
     text-align: center;
@@ -218,121 +195,6 @@ main > .row-align > .column-align:first-child {
 #verdict {
     --verdict-col: gray;
     color: var(--verdict-col);
-}
-
-.meter-wrap {
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 500px;
-    min-width: 0;
-}
-
-.acs-meter {
-    --position: 0%;
-    position: relative;
-    height: 16px;
-    background-color: var(--meter-bg);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.acs-fill {
-    position: absolute;
-    inset: 0;
-    background: var(--meter-gradient, transparent);
-    clip-path: inset(0 min(calc(100% - 3px), calc(100% - var(--position))) 0 0);
-}
-
-.acs-marker {
-    position: absolute;
-    inset-block: 0;
-    left: clamp(1px, var(--position), calc(100% - 1px));
-    width: 2px;
-    translate: -50%;
-    background: #fff;
-}
-
-#meter-ticks {
-    position: relative;
-    height: 39px;
-    font-size: 0.72rem;
-    line-height: 1.15;
-}
-
-.meter-tick {
-    position: absolute;
-    left: var(--at);
-    padding-top: 9px;
-    white-space: nowrap;
-}
-
-.meter-tick::before {
-    position: absolute;
-    inset: 2px auto auto 0;
-    height: 5px;
-    width: 1px;
-    content: "";
-    background: currentColor;
-    opacity: 0.55;
-}
-
-.meter-tick.is-crossing {
-    animation: threshold-label 620ms ease-out;
-}
-
-.meter-tick.is-crossing::before {
-    transform-origin: top;
-    animation: threshold-mark 620ms ease-out;
-}
-
-@keyframes threshold-label {
-    24% {
-        color: color-mix(in oklab, var(--threshold-color) 70%, var(--text));
-        text-shadow: 0 0 7px var(--threshold-color);
-    }
-}
-
-@keyframes threshold-mark {
-    24% {
-        opacity: 1;
-        background: var(--threshold-color);
-        box-shadow: 0 0 8px 2px var(--threshold-color);
-        transform: scaleY(1.4);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .meter-tick.is-crossing,
-    .meter-tick.is-crossing::before {
-        animation: none;
-    }
-}
-
-.meter-tick:nth-child(even) {
-    padding-top: 24px;
-}
-
-#meter-ticks.legacy {
-    height: 68px;
-}
-
-#meter-ticks.legacy .meter-tick:nth-child(3) {
-    padding-top: 39px;
-}
-
-#meter-ticks.legacy .meter-tick:nth-child(4) {
-    padding-top: 54px;
-}
-
-@media (max-width: 530px) {
-    #results {
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    #score-fraction {
-        margin-left: auto;
-    }
 }
 
 .pop {

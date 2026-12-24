@@ -21,8 +21,7 @@ Promise.allSettled(
 ).then((loaded) => {
 	// use an offscreen canvas to measure text width
 	const context = document.createElement("canvas").getContext("2d");
-	if (!context) 
-		return;
+	if (!context) return;
 
 	// measure width of 'tools' for first font ONLY
 	// every other font will be scaled so text won't jump around
@@ -35,14 +34,12 @@ Promise.allSettled(
 		context.font = fontSpec(family);
 		return [{ family, scale: width / context.measureText("tools").width }];
 	});
-	if (faces.length < 2)
-		return;
+	if (faces.length < 2) return;
 
 	let index = 0;
 	setInterval(() => {
-		if (motion.matches)
-			return; // paused for reduced-motion users
-		
+		if (motion.matches) return; // paused for reduced-motion users
+
 		const { family, scale } = faces[index];
 		toolsSpan.style.fontFamily = '"' + family + '"';
 		toolsSpan.style.transform = "scaleX(" + scale + ")";
@@ -58,15 +55,12 @@ const variants = ["stack", "hat", "motion", "event", "sound"];
 let variant = 0;
 let previousVariant = "stack";
 setInterval(() => {
-	if (motion.matches)
-		return;
+	if (motion.matches) return;
 
 	const nextVariant = variants[++variant % variants.length];
-	if (nextVariant === "hat")
-		hatMorph.beginElement();
-	else if (previousVariant === "hat")
-		stackMorph.beginElement();
-	
+	if (nextVariant === "hat") hatMorph.beginElement();
+	else if (previousVariant === "hat") stackMorph.beginElement();
+
 	scratch.dataset.block = nextVariant;
 	previousVariant = nextVariant;
 }, 4300);
@@ -129,14 +123,15 @@ async function animateBackground() {
 	}
 	rings.append(ringLines);
 	const clip = svgNode("clipPath", { id: "orbit-ring-clip" });
-	const blocks = [...layer.children].map((path) => {
-		const { x, y, width, height } = path.getBBox();
-		const silhouette = path.cloneNode();
-		clip.append(silhouette);
-		path.classList.add("orbit-block");
+	const blocks = [...layer.children].map((block) => {
+		const { x, y, width, height } = block.getBBox();
+		const paths = block.localName === "g" ? [...block.children] : [block];
+		const silhouettes = paths.map((path) => path.cloneNode());
+		clip.append(...silhouettes);
+		block.classList.add("orbit-block");
 		return {
-			path,
-			silhouette,
+			block,
+			silhouettes,
 			width,
 			height,
 			x: x + width / 2,
@@ -164,22 +159,39 @@ async function animateBackground() {
 	blocks.sort((a, b) => angleOf(a) - angleOf(b));
 	const step = (2 * Math.PI) / blocks.length;
 	const start = -Math.PI + step / 2;
+	const positions = blocks.map((block, index) => {
+		const angle = start + index * step;
+		const offset = Math.max(
+			-0.075,
+			Math.min(0.075, (angleOf(block) - angle) * 0.2),
+		);
+		const originalRadius = Math.hypot(
+			(block.x - centerX) / radiusX,
+			(block.y - centerY) / radiusY,
+		);
+		return {
+			...block,
+			angle: angle + offset,
+			radius: 0.94 + 0.06 * Math.min(1, originalRadius),
+		};
+	});
+
 	function placeBlocks(phase) {
-		for (const [index, { path, silhouette, x, y }] of blocks.entries()) {
-			const angle = start + phase + index * step;
-			const dx = centerX + radiusX * Math.cos(angle) - x;
-			const dy = centerY + radiusY * Math.sin(angle) - y;
+		for (const { block, silhouettes, x, y, angle, radius } of positions) {
+			const dx = centerX + radiusX * radius * Math.cos(angle + phase) - x;
+			const dy = centerY + radiusY * radius * Math.sin(angle + phase) - y;
 			const position = `translate(${dx} ${dy})`;
-			path.setAttribute("transform", position);
-			silhouette.setAttribute("transform", position);
+			block.setAttribute("transform", position);
+			for (const silhouette of silhouettes)
+				silhouette.setAttribute("transform", position);
 		}
 	}
 
 	let phase = 0;
 	let previous;
 	function orbit(now) {
-		if (previous !== undefined && !motion.matches) {
-			phase -= (Math.min(now - previous, 64) * 2 * Math.PI) / 44000;
+		if (previous !== undefined && !motion.matches && art.isConnected) {
+			phase -= (Math.min(now - previous, 64) * 2 * Math.PI) / 90000;
 			placeBlocks(phase);
 		}
 		previous = now;
@@ -192,5 +204,5 @@ async function animateBackground() {
 animateBackground().catch(() => {});
 
 aiDetectorBtn.addEventListener("click", () => {
-	window.location.href = "tools/ai-detector.html";
+	document.querySelector('nav a[href="tools/ai-detector.html"]').click();
 });
