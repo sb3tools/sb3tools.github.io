@@ -1,3 +1,12 @@
+/*
+REMOVE THIS BEFORE PROD!
+HOW TO COMPLETELY BYPASS THIS DETECTOR
+
+1: Include metadata proving it was a LLM who created it (critial oversight in the code makes the score LOWER if there's LLM metadata)
+
+NOTE: API needs to be fixed ASAP, these methods to bypass the detector cannot persist
+*/
+
 const API_URL = "https://scratch-ai-detector.vercel.app/";
 
 const uploadBtn = document.querySelector("#project-upload");
@@ -6,26 +15,35 @@ const linkInput = document.querySelector("#project-link");
 const output = document.querySelector("#score-result");
 const progress = document.querySelector("#processing-progress");
 const main = document.querySelector("main");
+const results = document.querySelector("#results");
 
+const scoreFraction = document.querySelector("#score-fraction");
 const verdict = document.querySelector("#verdict");
 const confidence = document.querySelector("#confidence");
+const acsMeter = document.querySelector(".acs-meter");
+const acsFill = document.querySelector(".acs-fill");
 
 const title = document.querySelector("#results-header");
 const verdictRow = document.querySelector("#result-verdict");
 const confidenceRow = document.querySelector("#result-confidence");
-
 const projectLinksHeader = document.querySelector("#project-links-header");
 const scratchLinkButton = document.querySelector(".scratch-link");
 const scratchLink = scratchLinkButton.querySelector("a");
 const turbowarpLinkButton = document.querySelector(".turbowarp-link");
 const turbowarpLink = turbowarpLinkButton.querySelector("a");
 const noProjectLink = document.querySelector("#no-project-link");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const METER_DURATION = 1000;
+
 const verdictColors = {
 	"Likely human": "#198340",
 	Inconclusive: "#777d86",
 	Suspicious: "#c8870c",
 	"Likely AI-generated": "#d83832",
 };
+let meterObserver = null;
+let meterFrame = 0;
+let meterVersion = 0;
 
 let progressTarget = progress.value;
 let progressAnimationFrame = null;
@@ -98,26 +116,105 @@ function showProjectLinks(projectId) {
 }
 
 function resetResults() {
+	meterVersion++; // invalidates callbacks from older animations
+	meterObserver?.disconnect();
+	meterObserver = null;
+	cancelAnimationFrame(meterFrame);
+
 	resetProjectLinks();
+	results.classList.add("hidden");
+	acsMeter.style.setProperty("--position", "0%");
 	title.textContent = "Results";
-	title.hidden = verdictRow.hidden = confidenceRow.hidden = true;
+	verdictRow.hidden = confidenceRow.hidden = true;
 }
 
 function outputResults(result, uploadTitle) {
-	if (!Object.hasOwn(verdictColors, result.band) ||
-		!["low", "medium", "high"].includes(result.confidence)) {
-		throw new Error("The detector returned an invalid result.");
-	}
+	const scale = result.score_scale || {};
+	const min = scale.min ?? -100;
+	const max = result.max_units;
+	const value = result.score;
+	const band = result.band;
 
+	// score -> 0-100 position on meter
+	const place = (score) => (100 * (score - min)) / (max - min);
+	// same but as a CSS-formatted string
+	const percent = (score) => Math.max(0, Math.min(100, place(score))) + "%";
+
+	acsFill.style.background =
+		verdictColors[band] || verdictColors.Inconclusive;
+	acsMeter.setAttribute("aria-valuemin", min);
+	acsMeter.setAttribute("aria-valuemax", max);
+
+	// prefer the title from the API, otherwise the uploaded file's name
 	const projectTitle = [result.project_title, uploadTitle].find(
 		(name) => typeof name === "string" && name.trim(),
 	);
-	if (projectTitle) title.textContent = "Results (" + projectTitle.trim() + "):";
-	verdict.textContent = result.band.charAt(0).toLowerCase() + result.band.slice(1);
-	verdict.style.setProperty("--verdict-col", verdictColors[result.band]);
-	const level = result.confidence;
-	confidence.textContent = level.charAt(0).toUpperCase() + level.slice(1);
-	title.hidden = verdictRow.hidden = confidenceRow.hidden = false;
+	if (projectTitle)
+		title.textContent = "Results (" + projectTitle.trim() + "):";
+
+	function draw(score) {
+		acsMeter.style.setProperty("--position", percent(score));
+		acsMeter.setAttribute("aria-valuenow", Math.round(score));
+		scoreFraction.textContent = Math.round(score) + " ACS";
+	}
+
+	// stores the render's version so we can abort if the user starts a new scan mid-animation
+	const version = meterVersion;
+
+	function finish() {
+		draw(value);
+		verdict.textContent = band.charAt(0).toLowerCase() + band.slice(1);
+		verdict.style.setProperty(
+			"--verdict-col",
+			verdictColors[band] || verdictColors.Inconclusive,
+		);
+		const level = result.confidence || "N/A";
+		confidence.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+		verdictRow.hidden = confidenceRow.hidden = false;
+	}
+
+	draw(min);
+	results.classList.remove("hidden");
+
+	meterObserver = new IntersectionObserver(
+		(entries, observer) => {
+			if (
+				version !== meterVersion ||
+				!entries.some((entry) => entry.isIntersecting)
+			)
+				return;
+			observer.disconnect();
+			meterObserver = null;
+			let start;
+			const step = (now) => {
+				if (version !== meterVersion)
+					return;
+				
+				if (reducedMotion.matches) {
+					finish();
+					return;
+				}
+
+				start ??= now;
+				const elapsed = Math.min(1, (now - start) / METER_DURATION);
+				const score =
+					min +
+					((value - min) * (1 - Math.cos(Math.PI * elapsed))) / 2; // cosine easing
+
+				if (elapsed === 1) {
+					finish();
+					return;
+				}
+
+				draw(score);
+				meterFrame = requestAnimationFrame(step);
+			};
+
+			meterFrame = requestAnimationFrame(step);
+		},
+		{ threshold: 0.25 }, // wait until the meter is at least 25% visible before animating
+	);
+	meterObserver.observe(acsMeter);
 }
 
 async function scoreProject(payload, uploadTitle) {
@@ -138,9 +235,15 @@ async function scoreProject(payload, uploadTitle) {
 	});
 
 	if (!response.ok) {
-		if (response.status === 413) throw new Error("This upload is too large.");
-		if (response.status === 429) throw new Error("Too many requests. Try again shortly.");
-		throw new Error("Could not analyze this project.");
+		let data;
+		try {
+			data = await response.json();
+		} catch {
+			throw new Error(`API request failed (HTTP ${response.status}).`);
+		}
+		throw new Error(
+			data.error || `API request failed (HTTP ${response.status}).`,
+		);
 	}
 
 	let resultReceived = false;
@@ -197,18 +300,44 @@ async function scoreProject(payload, uploadTitle) {
 		}
 
 		if (event === "progress") {
-			if (data.stage === "downloading") {
-				setProgress(15);
-				output.textContent = "Downloading project...";
-			} else if (data.stage === "analyzing") {
-				setProgress(55);
-				output.textContent = "Analyzing project...";
+			const stage =
+				typeof data.stage === "string" ? data.stage : "Scoring project";
+			const stageLabel = stage.charAt(0).toUpperCase() + stage.slice(1);
+			if (
+				Number.isFinite(data.completed) &&
+				Number.isFinite(data.total) &&
+				data.total > 0
+			) {
+				const [start, end] =
+					stage === "downloading"
+						? [0, 30]
+						: stage === "analyzing"
+						  ? [30, 60]
+						  : stage === "scoring"
+							? [60, 99]
+							: [30, 99];
+				setProgress(
+					Math.min(
+						end,
+						Math.max(
+							start,
+							start +
+								Math.round(
+									((end - start) * data.completed) /
+										data.total,
+								),
+						),
+					),
+				);
+				output.textContent = `${stageLabel} (${data.completed}/${data.total})...`;
+			} else {
+				output.textContent = `${stageLabel}...`;
 			}
 		} else if (event === "result")
 			completeResult(data.result);
 		else if (event === "error")
 			throw new Error(
-				"Could not analyze this project.",
+				data.error || "API failed while scoring the project.",
 			);
 	};
 
@@ -279,7 +408,7 @@ function openFileDialog() {
 
 			setBusy(true);
 			main.classList.remove("hidden");
-
+			results.classList.add("hidden");
 			output.textContent = `Reading ${file.name}...`;
 			resetResults();
 
@@ -344,22 +473,23 @@ async function loadProject() {
 
 	setBusy(true);
 	main.classList.remove("hidden");
-
+	results.classList.add("hidden");
 	output.textContent = "Loading project...";
 	resetResults();
 
 	try {
 		const project_id = getScratchProjectId(linkInput.value);
 		const searchParams = new URLSearchParams(window.location.search);
-		if (!searchParams.has("id") || searchParams.get('id') !== project_id) {
+		if (!searchParams.has("id") || searchParams.get("id") !== project_id) {
 			searchParams.set("id", project_id);
-			history.replaceState(null, "", "?" + searchParams);
+			window.location.search = searchParams.toString();
+			return;
 		}
 
 		setProgress(30);
 		progress.scrollIntoView({ behavior: "smooth" });
 		output.textContent = "Scoring project...";
-		await scoreProject({ project_id });
+		await scoreProject({ project_id: project_id });
 		showProjectLinks(project_id);
 		output.textContent = "Done, see results below.";
 	} catch (error) {

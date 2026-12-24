@@ -5,6 +5,7 @@
 }
 
 :root {
+    --meter-bg: color-mix(in oklab, #e2e8f0, #28292a var(--theme-mix));
     --upload-bg: color-mix(in oklab, #e49308, #e4a300 var(--theme-mix));
     --link-bg: #07946c;
 }
@@ -165,6 +166,17 @@
     margin-top: 12px;
 }
 
+#score-fraction,
+#results-table th:nth-child(2),
+#results-table td:nth-child(2) {
+    white-space: nowrap;
+}
+
+#score-fraction {
+    width: 80px;
+    text-align: left;
+}
+
 main {
     width: min(1100px, calc(100% - 32px));
     margin-inline: auto;
@@ -187,6 +199,17 @@ main > .row-align > .column-align:first-child {
     align-items: center;
 }
 
+#results {
+    width: 100%;
+    padding: 16px;
+    display: flex;
+    align-items: start;
+}
+
+#results.hidden {
+    display: none;
+}
+
 #result-verdict,
 #result-confidence {
     text-align: center;
@@ -195,6 +218,48 @@ main > .row-align > .column-align:first-child {
 #verdict {
     --verdict-col: gray;
     color: var(--verdict-col);
+}
+
+.meter-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 500px;
+    min-width: 0;
+}
+
+.acs-meter {
+    --position: 0%;
+    position: relative;
+    height: 16px;
+    background-color: var(--meter-bg);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.acs-fill {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 min(calc(100% - 3px), calc(100% - var(--position))) 0 0);
+}
+
+.acs-marker {
+    position: absolute;
+    inset-block: 0;
+    left: clamp(1px, var(--position), calc(100% - 1px));
+    width: 2px;
+    translate: -50%;
+    background: #fff;
+}
+
+@media (max-width: 530px) {
+    #results {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    #score-fraction {
+        margin-left: auto;
+    }
 }
 
 .pop {
