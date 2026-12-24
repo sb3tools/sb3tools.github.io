@@ -285,12 +285,12 @@ nav a:not(.dropdown-menu a, .no-hover, .site-logo):hover::after {
 
 .theme, .music {
     z-index: 10;
-    aspect-ratio: 1;
     font-size: larger;
     position: fixed;
     right: 20px;
     bottom: 20px;
-    padding: 8px;
+    width: 40px;
+    height: 40px;
     cursor: pointer;
     color: var(--text);
     background-color: color-mix(in oklab, #efefef, #303030 var(--theme-mix));
